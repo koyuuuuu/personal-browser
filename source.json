@@ -12,6 +12,16 @@
       "iconURL": "https://raw.githubusercontent.com/koyuuuuu/personal-browser-distribution/main/icon.png",
       "versions": [
         {
+          "version": "0.16.7",
+          "buildVersion": "118",
+          "date": "2026-11-30T14:16:15.106903+00:00",
+          "localizedDescription": "ブラウザメニューを末尾から開き、「設定」を下端に常時表示します。PiPの切り替えやアプリ復帰後にWebページの表示領域が縮んだままになる経路を修正します。",
+          "downloadURL": "https://github.com/koyuuuuu/personal-browser-distribution/releases/download/v0.16.7-build.118/PersonalBrowser.ipa",
+          "size": 5842509,
+          "minOSVersion": "17.0",
+          "sha256": "ace3ebbcbb7d33e28f3f9a0d7f21719c47121c0efc24bcecd15a0f4213f25a79"
+        },
+        {
           "version": "0.16.6",
           "buildVersion": "117",
           "date": "2026-11-27T13:44:52.065031+00:00",
