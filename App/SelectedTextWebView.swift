@@ -7,6 +7,7 @@ import WebKit
 final class SelectedTextWebView: WKWebView {
     var onSelection: ((String) -> Void)?
     var onSearch: ((String) -> Void)?
+    var onSurfaceLayout: (() -> Void)?
     private(set) var selection = ""
 
     override init(frame: CGRect, configuration: WKWebViewConfiguration) {
@@ -16,6 +17,16 @@ final class SelectedTextWebView: WKWebView {
         controller.addUserScript(WKUserScript(source: Self.selectionScript, injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .defaultClient))
     }
     required init?(coder: NSCoder) { fatalError("Use the configured initializer") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        onSurfaceLayout?()
+    }
+
+    override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        onSurfaceLayout?()
+    }
 
     override func buildMenu(with builder: UIMenuBuilder) {
         super.buildMenu(with: builder)

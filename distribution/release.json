@@ -1,10 +1,10 @@
 {
-  "version": "0.16.6",
+  "version": "0.16.7",
   "bundle_id": "local.personalbrowser.app",
   "data_schema": 1,
   "public_repository": "koyuuuuu/personal-browser-distribution",
   "name": "Personal Browser",
   "developer_name": "Personal Browser",
   "description": "自分専用のブラウザ。タブ、履歴、ブックマーク、プライベート閲覧、UIカスタマイズに対応。",
-  "release_notes": "全画面開始の標準注意書きが残る経路を修正。通知を出すWebKitのElement Fullscreenを設定でも無効にし、動画全画面／アプリ内全画面に統一。全画面ボタン・終了操作・iframeの権限確認とPiP中の表示保持を維持します。"
+  "release_notes": "ブラウザメニューを末尾から開き、「設定」を下端に常時表示します。PiPの切り替えやアプリ復帰後にWebページの表示領域が縮んだままになる経路を修正します。"
 }

@@ -13,6 +13,7 @@ struct TabBrowserView: View {
     @State private var keyboardVisible = false
     @State private var address = ""
     @State private var promptText = ""
+    @State private var menuPresented = false
     // Only the overlay observes per-frame gesture changes. WebSurface and chrome
     // do not rebuild for every finger position.
     @State private var swipe = AddressSwipeController()
@@ -44,6 +45,14 @@ struct TabBrowserView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
+            .accessibilityHidden(menuPresented)
+            .overlayPreferenceValue(BrowserMenuAnchor.self) { anchor in
+                if menuPresented, let anchor {
+                    GeometryReader { layout in
+                        browserMenu(anchor: layout[anchor], size: layout.size)
+                    }
+                }
+            }
             .onAppear { store.setLandscape(landscape) }
             .onChange(of: landscape) { _, value in addressFocused = false; swipe.cancel(); store.setLandscape(value) }
         }
@@ -63,10 +72,13 @@ struct TabBrowserView: View {
         }
         .background(store.overviewPresented ? Color.clear : Color(uiColor: .systemBackground))
         .onAppear { address = SearchAddress.display(tab.url) }
-        .onChange(of: store.overviewPresented) { _, showing in if showing { tab.exitPageFullscreen(); addressFocused = false; swipe.cancel() } }
+        .onChange(of: store.overviewPresented) { _, showing in if showing { menuPresented = false; tab.exitPageFullscreen(); addressFocused = false; swipe.cancel() } }
+        .onChange(of: store.chromeVisible) { _, visible in if !visible { menuPresented = false } }
+        .onChange(of: editingLogin) { _, editing in if editing { menuPresented = false } }
         .onChange(of: tab.errorMessage) { _, value in if value != nil { store.revealChrome() } }
-        .onChange(of: tab.id) { _, _ in address = SearchAddress.display(tab.url); addressFocused = false }
+        .onChange(of: tab.id) { _, _ in menuPresented = false; address = SearchAddress.display(tab.url); addressFocused = false }
         .onChange(of: tab.isPageFullscreen) { _, full in
+            menuPresented = false
             addressFocused = false; swipe.cancel()
             if !full { store.revealChrome() }
             store.objectWillChange.send()
@@ -168,9 +180,89 @@ struct TabBrowserView: View {
     }
     private func chrome(compact: Bool, width: CGFloat) -> some View {
         BrowserChrome(store: store, tab: tab, compact: compact, availableWidth: width, address: $address, addressFocused: $addressFocused, showSheet: showSheet, share: share,
-                      swipeChanged: { changeSwipe($0, width: width) }, swipeEnded: { finishSwipe($0, width: width) })
+                      swipeChanged: { changeSwipe($0, width: width) }, swipeEnded: { finishSwipe($0, width: width) },
+                      openMenu: { addressFocused = false; menuPresented = true })
+    }
+
+    private func browserMenu(anchor: CGRect, size: CGSize) -> some View {
+        let margin: CGFloat = 8
+        let above = anchor.minY - 2 * margin
+        let below = size.height - anchor.maxY - 2 * margin
+        let opensAbove = above >= below
+        let height = min(740, max(0, opensAbove ? above : below))
+        let width = min(286, max(0, size.width - 2 * margin))
+        let right = min(size.width - margin, max(margin + width, anchor.maxX))
+        return ZStack(alignment: .topLeading) {
+            Color.clear.contentShape(Rectangle()).onTapGesture { menuPresented = false }
+                .accessibilityHidden(true)
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(spacing: 0) { menuActions }
+                }
+                .defaultScrollAnchor(.bottom)
+                menuRow("設定", systemImage: "slider.horizontal.3") { showSheet(.settings) }
+                    .background(.regularMaterial)
+            }
+            .frame(width: width, height: height)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .shadow(color: .black.opacity(0.22), radius: 14, y: 4)
+            .offset(x: right - width, y: opensAbove ? anchor.minY - margin - height : anchor.maxY + margin)
+            .accessibilityAction(.escape) { menuPresented = false }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func menuRow(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button {
+            menuPresented = false
+            action()
+        } label: {
+            HStack(spacing: 12) {
+                Text(title).foregroundStyle(.primary).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: systemImage).foregroundStyle(.tint).frame(width: 23)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 10)
+            .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { Divider().allowsHitTesting(false) }
+    }
+
+    @ViewBuilder private var menuActions: some View {
+        let canShare = tab.url.map(WebURLPolicy.allows) ?? false
+        menuRow("新しいタブ", systemImage: "plus") { _ = store.newTab(isPrivate: tab.isPrivate) }
+        menuRow("新しいプライベートタブ", systemImage: "hand.raised") { _ = store.newTab(isPrivate: true) }
+        menuRow("タブ一覧", systemImage: "square.on.square") { showSheet(.tabs) }
+        menuRow("閉じたタブを戻す", systemImage: "arrow.uturn.backward") { store.restoreClosedTab() }.disabled(store.closedTabs.isEmpty)
+        menuRow("ホーム", systemImage: "house") { store.showHome() }
+        if let alternative = BrowserSitePolicy.redditWebAlternative(tab.url) {
+            menuRow("Redditの旧Web表示で開く", systemImage: "globe") { tab.load(alternative) }
+        }
+        menuRow("お気に入りに追加", systemImage: "star") { store.addFavorite() }.disabled(!canShare)
+        menuRow("ブックマークに追加", systemImage: "bookmark") { store.addBookmark() }.disabled(!canShare)
+        menuRow("ブックマーク", systemImage: "book") { showSheet(.bookmarks) }
+        menuRow("履歴", systemImage: "clock") { showSheet(.history) }
+        menuRow("共有", systemImage: "square.and.arrow.up", action: share).disabled(!canShare)
+        menuRow("ページ内を検索", systemImage: "magnifyingglass") { tab.webView.findInteraction?.presentFindNavigator(showingReplace: false) }.disabled(!tab.hasContent)
+        menuRow("パスワード", systemImage: "key") { showSheet(.passwords(PasswordPageRequest(tab: tab))) }
+        menuRow("音声ミキサー", systemImage: "slider.vertical.3") { showSheet(.audioMixer) }
+        menuRow("コピーしたリンクをWatch HTMLで解析", systemImage: "play.rectangle.on.rectangle") { store.analyzeCopiedLink() }
+        if tab.url.map({ ["/watch", "/watch.html"].contains($0.path.lowercased()) }) == true {
+            menuRow("このページをWatch HTMLの接続先にする", systemImage: "link.badge.plus") { store.useCurrentWatchHTML() }
+        }
+        menuRow("ダウンロード", systemImage: "arrow.down.circle") { showSheet(.downloads) }
     }
     private func finishDialog(_ value: String?) { let dialog = tab.dialog; tab.dialog = nil; dialog?.resolve(value) }
+}
+
+private struct BrowserMenuAnchor: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = nextValue() ?? value
+    }
 }
 
 @MainActor
@@ -238,6 +330,7 @@ struct BrowserChrome: View {
     let share: () -> Void
     let swipeChanged: (DragGesture.Value) -> Void
     let swipeEnded: (DragGesture.Value) -> Void
+    let openMenu: () -> Void
     private var actions: [AddressBarAction] { store.toolbarActions }
     private var middle: Int { (actions.count + 1) / 2 }
     private var leftActions: [AddressBarAction] {
@@ -370,36 +463,11 @@ struct BrowserChrome: View {
         .accessibilityIdentifier(action.rawValue + "Button").disabled(disabledAddress(action))
     }
     private var menu: some View {
-        Menu {
-            Button("新しいタブ", systemImage: "plus") { _ = store.newTab(isPrivate: tab.isPrivate) }
-            Button("新しいプライベートタブ", systemImage: "hand.raised") { _ = store.newTab(isPrivate: true) }
-            Button("タブ一覧", systemImage: "square.on.square") { showSheet(.tabs) }
-            Button("閉じたタブを戻す", systemImage: "arrow.uturn.backward") { store.restoreClosedTab() }.disabled(store.closedTabs.isEmpty)
-            Button("ホーム", systemImage: "house") { store.showHome() }
-            if let alternative = BrowserSitePolicy.redditWebAlternative(tab.url) {
-                Button("Redditの旧Web表示で開く", systemImage: "globe") { tab.load(alternative) }
-            }
-            Divider()
-            Button("お気に入りに追加", systemImage: "star") { store.addFavorite() }.disabled(disabled(.share))
-            Button("ブックマークに追加", systemImage: "bookmark") { store.addBookmark() }.disabled(disabled(.share))
-            Button("ブックマーク", systemImage: "book") { showSheet(.bookmarks) }
-            Button("履歴", systemImage: "clock") { showSheet(.history) }
-            Button("共有", systemImage: "square.and.arrow.up", action: share).disabled(disabled(.share))
-            Button("ページ内を検索", systemImage: "magnifyingglass") { tab.webView.findInteraction?.presentFindNavigator(showingReplace: false) }.disabled(!tab.hasContent)
-            Button("パスワード", systemImage: "key") { showSheet(.passwords(PasswordPageRequest(tab: tab))) }
-            Button("音声ミキサー", systemImage: "slider.vertical.3") { showSheet(.audioMixer) }
-            Button("コピーしたリンクをWatch HTMLで解析", systemImage: "play.rectangle.on.rectangle") { store.analyzeCopiedLink() }
-            if tab.url.map({ ["/watch", "/watch.html"].contains($0.path.lowercased()) }) == true {
-                Button("このページをWatch HTMLの接続先にする", systemImage: "link.badge.plus") { store.useCurrentWatchHTML() }
-            }
-            Button("ダウンロード", systemImage: "arrow.down.circle") { showSheet(.downloads) }
-            Divider()
-            Button("設定", systemImage: "slider.horizontal.3") { showSheet(.settings) }
-        } label: {
+        Button(action: openMenu) {
             Image(systemName: "ellipsis.circle").font(.system(size: compact ? 18 : 20))
                 .frame(maxWidth: compact ? 32 : .infinity, minHeight: compact ? 36 : 44).contentShape(Rectangle())
         }
-        .menuOrder(.fixed)
+        .anchorPreference(key: BrowserMenuAnchor.self, value: .bounds) { $0 }
         .accessibilityLabel("メニュー").accessibilityIdentifier("menuButton")
     }
     private func disabledAddress(_ action: AddressBarAction) -> Bool {

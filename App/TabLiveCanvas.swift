@@ -39,10 +39,9 @@ final class WebSurfaceView: UIView {
             guard let webView = tab.existingWebView else { continue }
             if items[tab.id]?.content !== webView {
                 items.removeValue(forKey: tab.id)?.removeFromSuperview()
-                let item = LiveTabCanvasItem(content: webView, homeSnapshot: false)
+                let item = LiveTabCanvasItem(content: webView, homeSnapshot: false, tab: tab)
                 items[tab.id] = item; addSubview(item); item.setViewport(bounds.size)
             }
-            items[tab.id]?.updatePictureInPicture(tab.isPictureInPicture)
             let interactive = !store.overviewPresented && tab.id == store.selectedID && tab.hasContent
             let hidden = store.overviewPresented || tab.id != store.selectedID
             if webView.isUserInteractionEnabled != interactive { webView.isUserInteractionEnabled = interactive }
@@ -76,7 +75,6 @@ final class WebSurfaceView: UIView {
         guard let store else { return }
         for (id, item) in items {
             if item.homeSnapshot { item.removeFromSuperview(); items.removeValue(forKey: id); continue }
-            item.updatePictureInPicture(store.tabs.first(where: { $0.id == id })?.isPictureInPicture == true)
             let selected = id == store.selectedID && store.selectedTab?.hasContent == true
             let capturing = store.tabs.first(where: { $0.id == id })?.isCapturingPreview == true
             if selected || capturing {
@@ -161,7 +159,7 @@ final class WebSurfaceView: UIView {
                 let label = UILabel(); label.text = "新しいタブ"; label.textAlignment = .center
                 label.backgroundColor = .systemBackground; label.textColor = .secondaryLabel; content = label
             }
-            let item = LiveTabCanvasItem(content: content, homeSnapshot: !selected.hasContent)
+            let item = LiveTabCanvasItem(content: content, homeSnapshot: !selected.hasContent, tab: selected.hasContent ? selected : nil)
             items[selected.id] = item; addSubview(item); item.setViewport(bounds.size)
         }
         guard let item = items[selected.id] else { completion(); return }
@@ -218,55 +216,81 @@ private final class LiveTabCanvasItem: UIView {
     let content: UIView
     let homeSnapshot: Bool
     private var viewport = CGSize.zero
-    private var restoreViewport = false
     private var fullscreenObservation: NSKeyValueObservation?
+    private var pipObservation: AnyCancellable?
     private var reportedPiP = false
-    private var protectsPiPViewport = false
-    private var pipReleaseScheduled = false
+    private var presentationSettling = false
+    private var settleScheduled = false
     private let cropLayer = CAShapeLayer()
     private(set) var isFullyMasked = false
-    init(content: UIView, homeSnapshot: Bool) {
+    init(content: UIView, homeSnapshot: Bool, tab: BrowserTab? = nil) {
         self.content = content; self.homeSnapshot = homeSnapshot
         super.init(frame: .zero); clipsToBounds = true; isOpaque = false; autoresizesSubviews = false
         content.autoresizingMask = []; addSubview(content)
+        (content as? SelectedTextWebView)?.onSurfaceLayout = { [weak self] in
+            self?.requestViewportRepair()
+        }
         if let view = content as? WKWebView {
             fullscreenObservation = view.observe(\.fullscreenState, options: [.new]) { [weak self] _, change in
                 guard let state = change.newValue else { return }
                 // WebKit moves its WebView into its own fullscreen window and
                 // restores the original placeholder itself. Never steal it.
                 Task { @MainActor in
-                    guard let self else { return }
-                    if state != .notInFullscreen { self.restoreViewport = true }
-                    else if self.restoreViewport { self.superview?.setNeedsLayout() }
+                    if state == .notInFullscreen { self?.superview?.setNeedsLayout() }
                 }
             }
         }
-    }
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-    func updatePictureInPicture(_ active: Bool) {
-        reportedPiP = active
-        if active { protectsPiPViewport = true }
-        else if protectsPiPViewport, !pipReleaseScheduled, UIApplication.shared.applicationState == .active {
-            pipReleaseScheduled = true
-            DispatchQueue.main.async { [weak self] in
-                guard let self else { return }
-                self.pipReleaseScheduled = false
-                guard !self.reportedPiP, UIApplication.shared.applicationState == .active else { return }
-                self.protectsPiPViewport = false
-                self.superview?.setNeedsLayout()
-            }
+        pipObservation = tab?.$isPictureInPicture.removeDuplicates().sink { [weak self] active in
+            self?.updatePictureInPicture(active)
         }
     }
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    private func updatePictureInPicture(_ active: Bool) {
+        if active != reportedPiP { presentationSettling = true }
+        reportedPiP = active
+        settlePresentationIfPossible()
+    }
+    private func settlePresentationIfPossible() {
+        // Once PiP is established the page is still visible and can rotate or
+        // regain its normal viewport while the system owns the video window.
+        guard presentationSettling, !settleScheduled, UIApplication.shared.applicationState == .active else { return }
+        settleScheduled = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.settleScheduled = false
+            guard UIApplication.shared.applicationState == .active else { return }
+            self.presentationSettling = false
+            if self.ownsLayout { self.content.setNeedsLayout() }
+            self.superview?.setNeedsLayout()
+        }
+    }
+    private var canSizeContent: Bool {
+        ownsLayout && !presentationSettling && (!reportedPiP || UIApplication.shared.applicationState == .active)
+    }
+    private func requestViewportRepair() {
+        guard canSizeContent, viewport.width > 0, viewport.height > 0, contentNeedsViewport(viewport) else { return }
+        // WebKit can change the view after the PiP event or after returning it
+        // from a fullscreen window. Let the owning surface size it on layout.
+        superview?.setNeedsLayout()
+    }
+    private func contentNeedsViewport(_ size: CGSize) -> Bool {
+        content.bounds != CGRect(origin: .zero, size: size) ||
+            content.center != CGPoint(x: size.width / 2, y: size.height / 2) || !content.transform.isIdentity
+    }
     func setViewport(_ size: CGSize) {
-        guard !protectsPiPViewport else { return }
-        guard size.width > 0, size.height > 0 else { return }
-        guard ownsLayout else { restoreViewport = true; return }
-        guard viewport != size || restoreViewport else { return }
-        restoreViewport = false
+        settlePresentationIfPossible()
+        guard canSizeContent, size.width > 0, size.height > 0 else { return }
         viewport = size
+        // The cached target may match even when native presentation narrowed
+        // the actual content. Compare the view's live geometry before skipping.
+        guard contentNeedsViewport(size) else { return }
         // No transform is ever applied to the WebView itself for an overview.
-        content.transform = .identity; content.bounds = CGRect(origin: .zero, size: size)
-        content.center = CGPoint(x: size.width / 2, y: size.height / 2)
+        if !content.transform.isIdentity { content.transform = .identity }
+        let targetBounds = CGRect(origin: .zero, size: size)
+        let targetCenter = CGPoint(x: size.width / 2, y: size.height / 2)
+        if content.bounds != targetBounds { content.bounds = targetBounds }
+        if content.center != targetCenter { content.center = targetCenter }
+        content.setNeedsLayout()
     }
     func place(in rect: CGRect, radius: CGFloat) {
         guard ownsLayout, viewport.width > 0, rect.width > 0, rect.height > 0 else { return }
