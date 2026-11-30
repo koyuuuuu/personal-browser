@@ -1,0 +1,49 @@
+{
+  "date_utc": "2026-11-30",
+  "version": "0.16.7",
+  "build": "118",
+  "source_commit": "7524f1d8cbb095dd51bbeb7ad593a0887096f659",
+  "tag": "v0.16.7-build.118",
+  "ci_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/46436115949",
+  "delivery_status": "published",
+  "implementation": {
+    "menu": "Anchor the browser menu inside the viewport. Open the scrollable action list at the bottom each time, with Settings in a fixed footer.",
+    "viewport": "Observe each mounted tab’s existing PiP state. Defer layout through presentation handoff and while inactive during PiP. When the app owns the live view, reconcile its actual bounds, center and transform with the browser surface on foreground and layout changes."
+  },
+  "verification_policy": {
+    "normal_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/46436053103",
+    "normal_run_conclusion": "cancelled",
+    "native_ui_tests": "User verification following the previous device-testing preference."
+  },
+  "checks": {
+    "python_tooling": 63,
+    "project_generation": "current",
+    "fullscreen_and_audio_regression_checks": "Chromium checks passed with native video and PiP mocked.",
+    "native_release_build": "passed",
+    "anonymous_delivery_audit": "passed",
+    "local_ipa_build_info_public_feed_hash_and_size_match": true,
+    "source_tag_points_to_built_sha": true,
+    "legacy_media_region_sha256": "8233d9cc7ff0b82e3aa24f9ad97543226dd5c9124dfd80ce1d73ab3de5b91edc"
+  },
+  "device_verification_pending": [
+    "Settings row visibility in the native menu",
+    "Original iPhone PiP viewport restoration symptom"
+  ],
+  "public_release": "https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.16.7-build.118",
+  "ipa": {
+    "file": "PersonalBrowser.ipa",
+    "sha256": "ace3ebbcbb7d33e28f3f9a0d7f21719c47121c0efc24bcecd15a0f4213f25a79",
+    "bundle_id": "local.personalbrowser.app",
+    "version": "0.16.7",
+    "build": "118",
+    "minimum_ios": "17.0",
+    "target_ios": "18.4.1",
+    "architecture": "arm64",
+    "platform": "iOS device",
+    "embedded_profile": false,
+    "signature_resources": false,
+    "installation_verified": false,
+    "size": 5842509,
+    "data_schema": 1
+  }
+}

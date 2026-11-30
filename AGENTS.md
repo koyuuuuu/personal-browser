@@ -1,5 +1,11 @@
 # Personal Browser: development and GitHub operations
 
+## 0.16.7 browser menu and PiP page viewport (2026-11-30)
+
+The menu opens at the end of the scrollable action list and keeps Settings visible in its footer. A mounted canvas item observes its existing tab PiP state and corrects actual WebView geometry after the handoff, including foreground layout with PiP still active. Keep the same WebView/player during handoff and protect layout ownership while WebKit has the view in its fullscreen window. The user's screenshots stay out of source and release assets.
+
+Delivered build118 from 7524f1d8cbb095dd51bbeb7ad593a0887096f659, run46436115949. Native device build, public delivery audit, and local IPA/feed/tag verification passed. The IPA is 5842509 bytes with SHA-256 ace3ebbcbb7d33e28f3f9a0d7f21719c47121c0efc24bcecd15a0f4213f25a79. Python63, project generation check and Chromium fullscreen/audio regression scripts passed. Normal run46436053103 was cancelled under the manual-device testing preference. Native menu and PiP replay on the affected iPhone remain for device verification. One-time workflow removed after delivery. See docs/validation-0.16.7-2026-11-30.json.
+
 ## 0.16.6 fullscreen notice hard gate (2026-11-27)
 
 Completed0.16.6 build117, source8e3fb580bb9c263f95c35a54fc1e5c13ea9af38b, release46009193515 build/publish/delivery-audit allSUCCESS. Normal117(46009141621) cancelled under carried manual-device testing preference; no native UI/Core/banner acceptance claimed. Python63/project/Chromium fullscreen API absence+own prototypes+permissions+fallback/media/PiP handoff and audio policy passed. IPA5819063bytes SHAff916ec329395a1847c5437c38b5a9d00d7e450fb5d5d742a8ab7b0e375ad4c3; local inspection/build-info/feed/fixed tag matched. DEBUG flags/MP4/strongSwiftWebKitoverlay/old credential warnings absent; photo/Motion/FaceID/audio preserved. Original media/data/build14 bytes/history retained. Remove temporary workflow in completion docs; no CI. See docs/validation-0.16.6-2026-11-27.json.
