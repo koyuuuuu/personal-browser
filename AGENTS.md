@@ -1,5 +1,11 @@
 # Personal Browser: development and GitHub operations
 
+## 0.16.8 remove in-app fullscreen overlay (2026-12-13)
+
+Removed the browser's fullscreen close/hostname capsule at the user's request. Site controls and the existing quiet fullscreen logic stay in place. In-app fullscreen has a passive two-finger downward escape and a VoiceOver exit action, with no visible overlay. Keep the supplied screenshot out of source and releases.
+
+Delivered build119 from 88944b810e076b1103b3ade9dfef6ab22300f3e2, run49154582273. Native device build, public delivery audit and local IPA/feed/tag verification passed. IPA 5840410 bytes, SHA-256 c22559d3445193461989220581300f0934e79b05aad83a279817847ad6fa8859. Python63, project check and Chromium fullscreen regression passed. Normal run49154550073 was cancelled under the manual-device testing preference. Native gestures and the affected site remain for iPhone confirmation. The temporary workflow was removed after delivery. See docs/validation-0.16.8-2026-12-13.json.
+
 ## 0.16.7 browser menu and PiP page viewport (2026-11-30)
 
 The menu opens at the end of the scrollable action list and keeps Settings visible in its footer. A mounted canvas item observes its existing tab PiP state and corrects actual WebView geometry after the handoff, including foreground layout with PiP still active. Keep the same WebView/player during handoff and protect layout ownership while WebKit has the view in its fullscreen window. The user's screenshots stay out of source and release assets.

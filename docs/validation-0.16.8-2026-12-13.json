@@ -1,0 +1,40 @@
+{
+  "date_utc": "2026-12-13",
+  "version": "0.16.8",
+  "build": "119",
+  "source_commit": "88944b810e076b1103b3ade9dfef6ab22300f3e2",
+  "tag": "v0.16.8-build.119",
+  "ci_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/49154582273",
+  "delivery_status": "published",
+  "implementation": "Remove the browser-owned close and hostname overlay in page fullscreen. The existing page exit remains available. Add a two-finger downward swipe in in-app fullscreen and a VoiceOver action that call the existing exit path.",
+  "verification": {
+    "normal_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/49154550073",
+    "normal_run_conclusion": "cancelled",
+    "python_tooling": 63,
+    "project_check": "passed",
+    "chromium_fullscreen_regression": "passed with native media APIs mocked",
+    "native_release_build": "passed",
+    "public_delivery_and_local_ipa_match": true,
+    "device_verification_pending": [
+      "Site playback controls",
+      "Two-finger swipe and VoiceOver exit on iPhone"
+    ]
+  },
+  "public_release": "https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.16.8-build.119",
+  "ipa": {
+    "file": "PersonalBrowser.ipa",
+    "sha256": "c22559d3445193461989220581300f0934e79b05aad83a279817847ad6fa8859",
+    "bundle_id": "local.personalbrowser.app",
+    "version": "0.16.8",
+    "build": "119",
+    "minimum_ios": "17.0",
+    "target_ios": "18.4.1",
+    "architecture": "arm64",
+    "platform": "iOS device",
+    "embedded_profile": false,
+    "signature_resources": false,
+    "installation_verified": false,
+    "size": 5840410,
+    "data_schema": 1
+  }
+}
