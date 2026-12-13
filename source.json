@@ -12,6 +12,16 @@
       "iconURL": "https://raw.githubusercontent.com/koyuuuuu/personal-browser-distribution/main/icon.png",
       "versions": [
         {
+          "version": "0.16.8",
+          "buildVersion": "119",
+          "date": "2026-12-13T19:44:32.632736+00:00",
+          "localizedDescription": "アプリ内全画面の左上に重なる閉じるボタンとサイト名を削除しました。プレーヤーの終了操作に加え、全画面で2本指を下にスワイプして通常表示に戻れます。",
+          "downloadURL": "https://github.com/koyuuuuu/personal-browser-distribution/releases/download/v0.16.8-build.119/PersonalBrowser.ipa",
+          "size": 5840410,
+          "minOSVersion": "17.0",
+          "sha256": "c22559d3445193461989220581300f0934e79b05aad83a279817847ad6fa8859"
+        },
+        {
           "version": "0.16.7",
           "buildVersion": "118",
           "date": "2026-11-30T14:16:15.106903+00:00",

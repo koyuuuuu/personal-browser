@@ -2,6 +2,38 @@
   "releases": [
     {
       "file": "PersonalBrowser.ipa",
+      "sha256": "c22559d3445193461989220581300f0934e79b05aad83a279817847ad6fa8859",
+      "bundle_id": "local.personalbrowser.app",
+      "version": "0.16.8",
+      "build": "119",
+      "minimum_ios": "17.0",
+      "target_ios": "18.4.1",
+      "architecture": "arm64",
+      "platform": "iOS device",
+      "embedded_profile": false,
+      "signature_resources": false,
+      "installation_verified": false,
+      "source_commit": "88944b810e076b1103b3ade9dfef6ab22300f3e2",
+      "data_schema": 1,
+      "size": 5840410,
+      "date": "2026-12-13T19:44:32.632736+00:00",
+      "description": "アプリ内全画面の左上に重なる閉じるボタンとサイト名を削除しました。プレーヤーの終了操作に加え、全画面で2本指を下にスワイプして通常表示に戻れます。",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "閲覧中のWebサイトでカメラを使用するために必要です。",
+          "NSFaceIDUsageDescription": "このブラウザのパスワード保管庫を安全に開くために使用します。",
+          "NSLocalNetworkUsageDescription": "自宅のネットワークにある自作アプリや動画サーバーへ接続するために使用します。",
+          "NSMicrophoneUsageDescription": "閲覧中のWebサイトでマイクを使用するために必要です。",
+          "NSMotionUsageDescription": "動画を全画面で表示する際に、端末の傾きに合わせて画面の向きを調整します。",
+          "NSPhotoLibraryAddUsageDescription": "Webページの画像を写真ライブラリに保存するために使用します。",
+          "NSPhotoLibraryUsageDescription": "Webページから選んだ画像を写真に保存するために使用します。"
+        }
+      },
+      "tag": "v0.16.8-build.119"
+    },
+    {
+      "file": "PersonalBrowser.ipa",
       "sha256": "ace3ebbcbb7d33e28f3f9a0d7f21719c47121c0efc24bcecd15a0f4213f25a79",
       "bundle_id": "local.personalbrowser.app",
       "version": "0.16.7",
