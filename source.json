@@ -12,6 +12,16 @@
       "iconURL": "https://raw.githubusercontent.com/koyuuuuu/personal-browser-distribution/main/icon.png",
       "versions": [
         {
+          "version": "0.17.0",
+          "buildVersion": "120",
+          "date": "2026-12-13T21:28:06.478329+00:00",
+          "localizedDescription": "メニューに「ホーム画面に追加」を追加。開いているサイトの起動リンクをコピーし、ショートカットの作成へ進めます。追加したアイコンから、そのサイトをPersonal Browserで開けます。",
+          "downloadURL": "https://github.com/koyuuuuu/personal-browser-distribution/releases/download/v0.17.0-build.120/PersonalBrowser.ipa",
+          "size": 5858091,
+          "minOSVersion": "17.0",
+          "sha256": "89f3c15640953118de2439155093424be278e2fa6cb5e26f972fc02ff18b1efd"
+        },
+        {
           "version": "0.16.8",
           "buildVersion": "119",
           "date": "2026-12-13T19:44:32.632736+00:00",

@@ -2,6 +2,38 @@
   "releases": [
     {
       "file": "PersonalBrowser.ipa",
+      "sha256": "89f3c15640953118de2439155093424be278e2fa6cb5e26f972fc02ff18b1efd",
+      "bundle_id": "local.personalbrowser.app",
+      "version": "0.17.0",
+      "build": "120",
+      "minimum_ios": "17.0",
+      "target_ios": "18.4.1",
+      "architecture": "arm64",
+      "platform": "iOS device",
+      "embedded_profile": false,
+      "signature_resources": false,
+      "installation_verified": false,
+      "source_commit": "85c4fbd312e578c2c526df978aaa56cb3619cf06",
+      "data_schema": 1,
+      "size": 5858091,
+      "date": "2026-12-13T21:28:06.478329+00:00",
+      "description": "メニューに「ホーム画面に追加」を追加。開いているサイトの起動リンクをコピーし、ショートカットの作成へ進めます。追加したアイコンから、そのサイトをPersonal Browserで開けます。",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "閲覧中のWebサイトでカメラを使用するために必要です。",
+          "NSFaceIDUsageDescription": "このブラウザのパスワード保管庫を安全に開くために使用します。",
+          "NSLocalNetworkUsageDescription": "自宅のネットワークにある自作アプリや動画サーバーへ接続するために使用します。",
+          "NSMicrophoneUsageDescription": "閲覧中のWebサイトでマイクを使用するために必要です。",
+          "NSMotionUsageDescription": "動画を全画面で表示する際に、端末の傾きに合わせて画面の向きを調整します。",
+          "NSPhotoLibraryAddUsageDescription": "Webページの画像を写真ライブラリに保存するために使用します。",
+          "NSPhotoLibraryUsageDescription": "Webページから選んだ画像を写真に保存するために使用します。"
+        }
+      },
+      "tag": "v0.17.0-build.120"
+    },
+    {
+      "file": "PersonalBrowser.ipa",
       "sha256": "c22559d3445193461989220581300f0934e79b05aad83a279817847ad6fa8859",
       "bundle_id": "local.personalbrowser.app",
       "version": "0.16.8",
