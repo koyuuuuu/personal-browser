@@ -1,5 +1,11 @@
 # Personal Browser: development and GitHub operations
 
+## 0.17.0 start Home Screen shortcut setup from the browser (2026-12-13)
+
+The browser menu starts setup for the current site via Apple Shortcuts. The current sideloaded build has no managed web-browser entitlement for native Add to Home Screen. Validate the existing mybrowser URL, export it only on user action to the device-local pasteboard with expiration, and use the public Shortcuts creation URL. No profiles or server redirects. The user adds the icon on iPhone.
+
+Delivered build120 from 85c4fbd312e578c2c526df978aaa56cb3619cf06, run49165695689. Native device build, public delivery audit and local IPA/feed/tag verification passed. IPA 5858091 bytes, SHA-256 89f3c15640953118de2439155093424be278e2fa6cb5e26f972fc02ff18b1efd. Python63 and project check passed. Normal run49165663503 was cancelled under the manual-device testing preference. Actual icon installation and launch remain for iPhone confirmation. The temporary workflow was removed after delivery. See docs/validation-0.17.0-2026-12-13.json.
+
 ## 0.16.8 remove in-app fullscreen overlay (2026-12-13)
 
 Removed the browser's fullscreen close/hostname capsule at the user's request. Site controls and the existing quiet fullscreen logic stay in place. In-app fullscreen has a passive two-finger downward escape and a VoiceOver exit action, with no visible overlay. Keep the supplied screenshot out of source and releases.

@@ -1,0 +1,38 @@
+{
+  "date_utc": "2026-12-13",
+  "version": "0.17.0",
+  "build": "120",
+  "source_commit": "85c4fbd312e578c2c526df978aaa56cb3619cf06",
+  "tag": "v0.17.0-build.120",
+  "ci_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/49165695689",
+  "delivery_status": "published",
+  "implementation": "Expose Home Screen setup for the current HTTP(S) page. Validate the existing app launch URL round trip. Copy on user action with an on-device pasteboard and offer to open a new shortcut. The user finishes Add to Home Screen in Apple Shortcuts.",
+  "verification": {
+    "normal_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/49165663503",
+    "normal_run_conclusion": "cancelled",
+    "python_tooling": 63,
+    "project_check": "passed",
+    "native_release_build": "passed",
+    "public_delivery_and_local_ipa_match": true,
+    "device_verification_pending": [
+      "Adding the shortcut icon in Shortcuts and launching it from the iPhone Home Screen"
+    ]
+  },
+  "public_release": "https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.17.0-build.120",
+  "ipa": {
+    "file": "PersonalBrowser.ipa",
+    "sha256": "89f3c15640953118de2439155093424be278e2fa6cb5e26f972fc02ff18b1efd",
+    "bundle_id": "local.personalbrowser.app",
+    "version": "0.17.0",
+    "build": "120",
+    "minimum_ios": "17.0",
+    "target_ios": "18.4.1",
+    "architecture": "arm64",
+    "platform": "iOS device",
+    "embedded_profile": false,
+    "signature_resources": false,
+    "installation_verified": false,
+    "size": 5858091,
+    "data_schema": 1
+  }
+}
