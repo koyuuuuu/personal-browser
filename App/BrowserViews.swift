@@ -1,14 +1,32 @@
 import SwiftUI
 import WebKit
 import MessageUI
+import UniformTypeIdentifiers
 
 struct ShareRequest: Identifiable {
     let id = UUID()
     let url: URL
 }
 
+struct HomeScreenShortcut: Identifiable {
+    let id = UUID()
+    let site: URL
+    let title: String
+    let launchURL: URL
+
+    init?(url: URL, title: String) {
+        guard let launchURL = IncomingBrowserLink.make(url),
+              (try? IncomingBrowserLink.destination(launchURL)) == url else { return nil }
+        self.site = url
+        let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.title = name.isEmpty ? (url.host ?? url.absoluteString) : name
+        self.launchURL = launchURL
+    }
+}
+
 enum BrowserSheet: Identifiable {
     case tabs, bookmarks, history, settings, downloads, audioMixer
+    case homeScreenShortcut(HomeScreenShortcut)
     case passwords(PasswordPageRequest?)
     case connection(ConnectionRequest)
     case share(ShareRequest), message(ShareRequest), safari(ShareRequest)
@@ -18,6 +36,7 @@ enum BrowserSheet: Identifiable {
         case .tabs: "tabs"; case .bookmarks: "bookmarks"; case .history: "history"
         case .settings: "settings"; case .downloads: "downloads"; case .share(let payload): "share-" + payload.id.uuidString
         case .audioMixer: "audioMixer"
+        case .homeScreenShortcut(let shortcut): "home-screen-" + shortcut.id.uuidString
         case .passwords: "passwords"
         case .message(let payload): "message-" + payload.id.uuidString
         case .safari(let payload): "safari-" + payload.id.uuidString
@@ -267,6 +286,7 @@ struct BrowserRootView: View {
         case .settings: SettingsView(store: store)
         case .downloads: DownloadsView(store: store)
         case .audioMixer: NavigationStack { AudioSourcesView(store: store) }
+        case .homeScreenShortcut(let shortcut): HomeScreenShortcutView(shortcut: shortcut)
         case .passwords(let request): NavigationStack { PasswordVaultView(page: request) }
         case .share(let payload): ActivityView(items: [payload.url])
         case .message(let payload): MessageComposer(url: payload.url)
@@ -277,6 +297,56 @@ struct BrowserRootView: View {
     private func share() {
         guard let url = store.selectedTab?.url, WebURLPolicy.allows(url) else { return }
         sheet = .share(ShareRequest(url: url))
+    }
+}
+
+@MainActor
+private struct HomeScreenShortcutView: View {
+    let shortcut: HomeScreenShortcut
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @State private var status: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("追加するサイト") {
+                    Text(shortcut.title).textSelection(.enabled)
+                    Text(shortcut.site.absoluteString)
+                        .font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
+                }
+                Section {
+                    Button("起動リンクをコピーしてショートカットを作成", systemImage: "arrow.up.forward.app") {
+                        copyLaunchURL()
+                        openURL(URL(string: "shortcuts://create-shortcut")!) { accepted in
+                            if !accepted { status = "起動リンクをコピーしました。「ショートカット」アプリを開き、＋を押してください。" }
+                        }
+                    }.accessibilityIdentifier("homeScreenShortcutCreateButton")
+                    Button("起動リンクだけコピー", systemImage: "doc.on.doc", action: copyLaunchURL)
+                    if let status { Text(status).font(.footnote).foregroundStyle(.secondary) }
+                } footer: {
+                    Text("追加したアイコンをタップすると、このサイトをPersonal Browserの新しいタブで開きます。")
+                }
+                Section("ショートカットでの操作") {
+                    Text("1. 「URL」アクションにコピーしたリンクを貼り付ける")
+                    Text("2. 「URLを開く」アクションを追加する")
+                    Text("3. 名前を付けて、上部のメニューから「ホーム画面に追加」を選ぶ")
+                }
+            }
+            .navigationTitle("ホーム画面に追加")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("閉じる") { dismiss() } }
+            }
+        }
+    }
+
+    private func copyLaunchURL() {
+        UIPasteboard.general.setItems(
+            [[UTType.plainText.identifier: shortcut.launchURL.absoluteString]],
+            options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(15 * 60)]
+        )
+        status = "起動リンクをコピーしました。"
     }
 }
 

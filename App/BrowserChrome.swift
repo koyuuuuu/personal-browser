@@ -239,6 +239,9 @@ struct TabBrowserView: View {
         menuRow("ブックマーク", systemImage: "book") { showSheet(.bookmarks) }
         menuRow("履歴", systemImage: "clock") { showSheet(.history) }
         menuRow("共有", systemImage: "square.and.arrow.up", action: share).disabled(!canShare)
+        if tab.hasContent, let url = tab.url, let shortcut = HomeScreenShortcut(url: url, title: tab.title) {
+            menuRow("ホーム画面に追加", systemImage: "plus.app") { showSheet(.homeScreenShortcut(shortcut)) }
+        }
         menuRow("ページ内を検索", systemImage: "magnifyingglass") { tab.webView.findInteraction?.presentFindNavigator(showingReplace: false) }.disabled(!tab.hasContent)
         menuRow("パスワード", systemImage: "key") { showSheet(.passwords(PasswordPageRequest(tab: tab))) }
         menuRow("音声ミキサー", systemImage: "slider.vertical.3") { showSheet(.audioMixer) }
