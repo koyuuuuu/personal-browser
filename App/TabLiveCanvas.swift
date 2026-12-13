@@ -56,6 +56,11 @@ final class WebSurfaceView: UIView {
         chromeRecovery.hidden = { [weak store] in store?.chromeVisible == false }
         chromeRecovery.locked = { [weak store] in store?.selectedTab?.documentScrollLocked == true }
         chromeRecovery.reveal = { [weak store] in store?.revealChrome() }
+        if !store.overviewPresented, let tab = store.selectedTab, tab.isPageFullscreen {
+            chromeRecovery.exitFullscreen = { [weak tab] in tab?.exitPageFullscreen() }
+        } else {
+            chromeRecovery.exitFullscreen = nil
+        }
         chromeRecovery.updateEnabled()
     }
     override func layoutSubviews() {

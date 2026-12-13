@@ -56,16 +56,6 @@ struct TabBrowserView: View {
             .onAppear { store.setLandscape(landscape) }
             .onChange(of: landscape) { _, value in addressFocused = false; swipe.cancel(); store.setLandscape(value) }
         }
-        .overlay(alignment: .topLeading) {
-            if tab.isPageFullscreen {
-                HStack(spacing: 8) {
-                    Button { tab.exitPageFullscreen() } label: {
-                        Image(systemName: "xmark").frame(width: 44, height: 44)
-                    }.accessibilityLabel("全画面を閉じる").accessibilityIdentifier("pageFullscreenCloseButton")
-                    Text(tab.url?.host ?? "").font(.caption).lineLimit(1)
-                }.padding(.trailing, 12).background(.ultraThinMaterial, in: Capsule()).padding(8)
-            }
-        }
         .overlay {
             PasswordKeyboardObserver { keyboardVisible = $0 }
                 .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
@@ -146,7 +136,10 @@ struct TabBrowserView: View {
             .clipped().contentShape(Rectangle())
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityAction(named: Text("バーを表示")) { store.revealChrome() }
+        .accessibilityAction(named: Text(tab.isPageFullscreen ? "全画面を終了" : "バーを表示")) {
+            if tab.isPageFullscreen { tab.exitPageFullscreen() }
+            else { store.revealChrome() }
+        }
     }
     private func changeSwipe(_ value: DragGesture.Value, width: CGFloat) {
         guard !swipe.settling, abs(value.translation.width) > abs(value.translation.height) * 1.5 else { return }

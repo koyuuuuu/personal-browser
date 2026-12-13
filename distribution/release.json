@@ -1,10 +1,10 @@
 {
-  "version": "0.16.7",
+  "version": "0.16.8",
   "bundle_id": "local.personalbrowser.app",
   "data_schema": 1,
   "public_repository": "koyuuuuu/personal-browser-distribution",
   "name": "Personal Browser",
   "developer_name": "Personal Browser",
   "description": "自分専用のブラウザ。タブ、履歴、ブックマーク、プライベート閲覧、UIカスタマイズに対応。",
-  "release_notes": "ブラウザメニューを末尾から開き、「設定」を下端に常時表示します。PiPの切り替えやアプリ復帰後にWebページの表示領域が縮んだままになる経路を修正します。"
+  "release_notes": "アプリ内全画面の左上に重なる閉じるボタンとサイト名を削除しました。プレーヤーの終了操作に加え、全画面で2本指を下にスワイプして通常表示に戻れます。"
 }
