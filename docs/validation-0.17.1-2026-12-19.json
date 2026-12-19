@@ -1,0 +1,38 @@
+{
+  "date_utc": "2026-12-19",
+  "version": "0.17.1",
+  "build": "121",
+  "source_commit": "1253e160588b06a870906782a342c63bc9f32905",
+  "tag": "v0.17.1-build.121",
+  "ci_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/50507623166",
+  "delivery_status": "published",
+  "implementation": "Immediate leading request, 80 ms minimum request spacing, cookie-free session reuse, 12 memory-only result sets for up to 60 seconds during editing and shared address history matching.",
+  "verification": {
+    "normal_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/50507582162",
+    "normal_run_conclusion": "cancelled",
+    "python_tooling": 63,
+    "project_check": "passed",
+    "native_release_build": "passed",
+    "public_delivery_and_local_ipa_match": true,
+    "device_verification_pending": [
+      "Google suggestion response time with real iPhone typing"
+    ]
+  },
+  "public_release": "https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.17.1-build.121",
+  "ipa": {
+    "file": "PersonalBrowser.ipa",
+    "sha256": "835abb388368cc1c56b5105bb8a7e408e5d4d15776c358c02276a215d5c6110f",
+    "bundle_id": "local.personalbrowser.app",
+    "version": "0.17.1",
+    "build": "121",
+    "minimum_ios": "17.0",
+    "target_ios": "18.4.1",
+    "architecture": "arm64",
+    "platform": "iOS device",
+    "embedded_profile": false,
+    "signature_resources": false,
+    "installation_verified": false,
+    "size": 5866747,
+    "data_schema": 1
+  }
+}
