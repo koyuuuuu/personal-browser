@@ -12,6 +12,16 @@
       "iconURL": "https://raw.githubusercontent.com/koyuuuuu/personal-browser-distribution/main/icon.png",
       "versions": [
         {
+          "version": "0.17.1",
+          "buildVersion": "121",
+          "date": "2026-12-19T15:58:21.752237+00:00",
+          "localizedDescription": "ホーム画面の検索候補を高速化。最初の入力ですぐ取得を開始し、連続入力や削除時は一致する候補を先に表示します。",
+          "downloadURL": "https://github.com/koyuuuuu/personal-browser-distribution/releases/download/v0.17.1-build.121/PersonalBrowser.ipa",
+          "size": 5866747,
+          "minOSVersion": "17.0",
+          "sha256": "835abb388368cc1c56b5105bb8a7e408e5d4d15776c358c02276a215d5c6110f"
+        },
+        {
           "version": "0.17.0",
           "buildVersion": "120",
           "date": "2026-12-13T21:28:06.478329+00:00",

@@ -2,6 +2,38 @@
   "releases": [
     {
       "file": "PersonalBrowser.ipa",
+      "sha256": "835abb388368cc1c56b5105bb8a7e408e5d4d15776c358c02276a215d5c6110f",
+      "bundle_id": "local.personalbrowser.app",
+      "version": "0.17.1",
+      "build": "121",
+      "minimum_ios": "17.0",
+      "target_ios": "18.4.1",
+      "architecture": "arm64",
+      "platform": "iOS device",
+      "embedded_profile": false,
+      "signature_resources": false,
+      "installation_verified": false,
+      "source_commit": "1253e160588b06a870906782a342c63bc9f32905",
+      "data_schema": 1,
+      "size": 5866747,
+      "date": "2026-12-19T15:58:21.752237+00:00",
+      "description": "ホーム画面の検索候補を高速化。最初の入力ですぐ取得を開始し、連続入力や削除時は一致する候補を先に表示します。",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "閲覧中のWebサイトでカメラを使用するために必要です。",
+          "NSFaceIDUsageDescription": "このブラウザのパスワード保管庫を安全に開くために使用します。",
+          "NSLocalNetworkUsageDescription": "自宅のネットワークにある自作アプリや動画サーバーへ接続するために使用します。",
+          "NSMicrophoneUsageDescription": "閲覧中のWebサイトでマイクを使用するために必要です。",
+          "NSMotionUsageDescription": "動画を全画面で表示する際に、端末の傾きに合わせて画面の向きを調整します。",
+          "NSPhotoLibraryAddUsageDescription": "Webページの画像を写真ライブラリに保存するために使用します。",
+          "NSPhotoLibraryUsageDescription": "Webページから選んだ画像を写真に保存するために使用します。"
+        }
+      },
+      "tag": "v0.17.1-build.121"
+    },
+    {
+      "file": "PersonalBrowser.ipa",
       "sha256": "89f3c15640953118de2439155093424be278e2fa6cb5e26f972fc02ff18b1efd",
       "bundle_id": "local.personalbrowser.app",
       "version": "0.17.0",
