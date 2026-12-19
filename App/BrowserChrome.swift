@@ -352,12 +352,13 @@ struct BrowserChrome: View {
         }.frame(width: sideWidth(values), height: 36)
     }
     var body: some View {
+        let matches = addressMatches
         VStack(spacing: 0) {
-            if !compact && store.snapshot.settings.toolbarPosition == .bottom { suggestions }
+            if !compact && store.snapshot.settings.toolbarPosition == .bottom { suggestions(matches) }
             if compact {
                 HStack(spacing: 4) {
                     if !leftActions.isEmpty { sideButtons(leftActions, left: true) }
-                    addressEntry.layoutPriority(1)
+                    addressEntry(matches.first).layoutPriority(1)
                     if !rightActions.isEmpty { sideButtons(rightActions, left: false) }
                     menu
                     hideButton
@@ -369,7 +370,7 @@ struct BrowserChrome: View {
                     if tab.isLoading { ProgressView(value: tab.progress).frame(height: 2) }
                     HStack(spacing: 4) {
                         if !leftActions.isEmpty { sideButtons(leftActions, left: true) }
-                        addressEntry.layoutPriority(1)
+                        addressEntry(matches.first).layoutPriority(1)
                         if !rightActions.isEmpty { sideButtons(rightActions, left: false) }
                         hideButton
                     }.padding(.horizontal, 8)
@@ -379,14 +380,14 @@ struct BrowserChrome: View {
                     }.padding(.horizontal, 4)
                 }.padding(.top, 6)
             }
-            if compact || store.snapshot.settings.toolbarPosition == .top { suggestions }
+            if compact || store.snapshot.settings.toolbarPosition == .top { suggestions(matches) }
         }
         .background(.regularMaterial).contentShape(Rectangle())
     }
     private var addressMatches: [HistoryEntry] {
         addressFocused.wrappedValue ? HistoryPresentation.suggestions(address, history: store.snapshot.history, limit: compact ? 2 : 4) : []
     }
-    private var suggestions: some View {
+    private func suggestions(_ addressMatches: [HistoryEntry]) -> some View {
         let matches = Array(addressMatches.dropFirst())
         return Group {
             if !matches.isEmpty {
@@ -410,7 +411,7 @@ struct BrowserChrome: View {
             }
         }
     }
-    private var addressEntry: some View {
+    private func addressEntry(_ match: HistoryEntry?) -> some View {
         HStack(spacing: compact ? 6 : 8) {
             Image(systemName: tab.url?.scheme == "http" ? "exclamationmark.circle" : "globe").font(.system(size: compact ? 12 : 15)).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
@@ -418,7 +419,7 @@ struct BrowserChrome: View {
                     .font(.system(size: compact ? addressFont * 0.875 : addressFont)).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.webSearch).submitLabel(.go)
                 .focused(addressFocused).accessibilityIdentifier("addressField")
                 .onSubmit { let input = address; addressFocused.wrappedValue = false; store.navigate(input) }
-                if let match = addressMatches.first {
+                if let match {
                     Button {
                         address = match.url.absoluteString; addressFocused.wrappedValue = false; store.open(match.url)
                     } label: {

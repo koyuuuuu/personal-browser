@@ -1,10 +1,10 @@
 {
-  "version": "0.17.0",
+  "version": "0.17.1",
   "bundle_id": "local.personalbrowser.app",
   "data_schema": 1,
   "public_repository": "koyuuuuu/personal-browser-distribution",
   "name": "Personal Browser",
   "developer_name": "Personal Browser",
   "description": "自分専用のブラウザ。タブ、履歴、ブックマーク、プライベート閲覧、UIカスタマイズに対応。",
-  "release_notes": "メニューに「ホーム画面に追加」を追加。開いているサイトの起動リンクをコピーし、ショートカットの作成へ進めます。追加したアイコンから、そのサイトをPersonal Browserで開けます。"
+  "release_notes": "ホーム画面の検索候補を高速化。最初の入力ですぐ取得を開始し、連続入力や削除時は一致する候補を先に表示します。"
 }
