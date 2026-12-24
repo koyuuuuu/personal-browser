@@ -109,12 +109,23 @@ final class QuietFullscreenController: NSObject, WKScriptMessageHandler {
         // No fullscreenchange, style/popover restoration or native resize
         // while iOS is taking the original video's presentation layer.
       }
-      function finishAfterPresentation(s) {
+      // WebKit can return to inline with only a mode change. Confirm the
+      // actual mode again after the frame so a PiP handoff wins the race.
+      function reconcilePresentation() {
+        const s = state;
+        if (!s || document.hidden) return;
+        if (hasPiP(s)) { holdForPiP(s); return; }
+        if (s.native && s.video.webkitPresentationMode === 'fullscreen') return;
+        if (s.pipHeld || (s.native && s.entered && s.video.webkitPresentationMode === 'inline'))
+          finishAfterPresentation(s, true);
+      }
+      function finishAfterPresentation(s, checkMode = false) {
         const generation=s.presentationGeneration||0;
         requestAnimationFrame(()=>{
           if(state!==s || (s.presentationGeneration||0)!==generation)return;
           if(hasPiP(s)){holdForPiP(s);return;}
           if(s.pipHeld && document.hidden)return;
+          if(checkMode && s.native && s.video.webkitPresentationMode === 'fullscreen')return;
           s.pipHeld=false;finish();
         });
       }
@@ -131,10 +142,13 @@ final class QuietFullscreenController: NSObject, WKScriptMessageHandler {
           owner.removeEventListener('leavepictureinpicture',s.modeChanged,!s.native);
         }
         if(s.toggled)s.element.removeEventListener('toggle',s.toggled);
+        if(s.frameLoaded)s.element.removeEventListener('load',s.frameLoaded);
         if (!s.native) {
           try { if (!s.wasOpen && s.element.matches(':popover-open')) s.element.hidePopover(); } catch (_) {}
-          restore(s.element,'style',s.style); restore(s.element,'popover',s.popover);
-          s.sheet?.remove(); window.scrollTo(s.x,s.y);
+          s.sheet?.remove();
+          if (s.usedInlineStyle) restore(s.element,'style',s.style);
+          if (s.addedPopover) restore(s.element,'popover',s.popover);
+          window.scrollTo(s.x,s.y);
           requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!state)window.scrollTo(s.x,s.y);}));
           send({active:false}); relay(false);
         }
@@ -189,7 +203,7 @@ final class QuietFullscreenController: NSObject, WKScriptMessageHandler {
             else if(s.pipHeld && video.webkitPresentationMode==='fullscreen') {
               s.pipHeld=false;s.presentationGeneration=(s.presentationGeneration||0)+1;
             }
-            else if(s.pipHeld)finishAfterPresentation(s);
+            else reconcilePresentation();
           };
           video.addEventListener('webkitbeginfullscreen',s.began);
           video.addEventListener('webkitendfullscreen',s.ended);
@@ -211,10 +225,35 @@ final class QuietFullscreenController: NSObject, WKScriptMessageHandler {
                 css += rule.cssText.replace(/:fullscreen\b|:-webkit-full-screen\b/g,`[${key}="active"]`);
             } } catch (_) {}
           }
-          sheet.textContent=css; (document.head||document.documentElement).append(sheet);
           const values={position:'fixed',inset:'0',width:'100vw',height:'100dvh','max-width':'none','max-height':'none',margin:'0',padding:'0',border:'0',transform:'none','box-sizing':'border-box','z-index':'2147483647','background-color':'black'};
-          for(const [name,value] of Object.entries(values))element.style.setProperty(name,value,'important');
-          if(typeof element.showPopover==='function') { element.setAttribute('popover','manual');element.showPopover(); }
+          // Players may save and reapply their inline style during a resize.
+          // Scope the temporary black layer to this presentation instead.
+          const declarations = Object.entries(values).map(([name,value])=>name+':'+value+' !important').join(';');
+          const selector = `[${key}="active"]`;
+          sheet.textContent = css + `${selector}:is(#pb-fullscreen,${selector}){${declarations}}`;
+          const root = element.getRootNode();
+          (root === document ? document.head || document.documentElement : root).append(sheet);
+          // Inline !important declarations outrank the sheet. Override only
+          // those properties, or use the inline fallback if CSP blocked it.
+          for (const [name,value] of Object.entries(values)) {
+            if (sheet.sheet && element.style.getPropertyPriority(name)!=='important') continue;
+            s.usedInlineStyle = true;
+            element.style.setProperty(name,value,'important');
+          }
+          if (!s.wasOpen && typeof element.showPopover==='function') {
+            s.addedPopover = true;
+            element.setAttribute('popover','manual');
+            element.showPopover();
+          }
+          if (child) {
+            // A replacement document may never send the previous player's exit.
+            s.frameLoaded = () => {
+              if (state !== s) return;
+              s.childPiP = false;
+              finishAfterPresentation(s);
+            };
+            element.addEventListener('load',s.frameLoaded);
+          }
           s.toggled=event=>{ if(state===s && event.newState==='closed')finish(); };
           element.addEventListener('toggle',s.toggled);
           s.observer=new MutationObserver(()=>{ if(state===s && !element.isConnected)finish(); });
@@ -279,9 +318,8 @@ final class QuietFullscreenController: NSObject, WKScriptMessageHandler {
         enter(frame,event.source).catch(()=>{});
       });
       document.addEventListener('keydown',event=>{if(event.key==='Escape')exit().catch(()=>{});},true);
-      document.addEventListener('visibilitychange',()=>{
-        if(!document.hidden && state?.pipHeld && !hasPiP(state))finishAfterPresentation(state);
-      });
+      document.addEventListener('visibilitychange',reconcilePresentation);
+      addEventListener('pageshow',reconcilePresentation);
       document.addEventListener('__personalBrowserRequestQuietFullscreen',event=>{
         if(event.target instanceof HTMLVideoElement)enter(event.target).catch(()=>{});
       },true);

@@ -59,6 +59,35 @@ const script=fs.readFileSync('App/QuietFullscreenController.swift','utf8').split
       assert.deepEqual(await denied.locator('#stage').evaluate(()=>[document.fullscreenEnabled,document.fullscreenElement,window.error]),[false,null,'NotAllowedError']);
       assert.equal(await page.evaluate(()=>document.fullscreenElement),null);
     }
+    // A responsive player may snapshot its style when it enters fullscreen
+    // and replay that snapshot during the return to the comments layout.
+    await page.goto('https://main.test/css');
+    await page.evaluate(()=>{
+      const comments = document.createElement('button');
+      comments.id = 'comments';
+      comments.textContent = 'Comments';
+      document.body.append(comments);
+      let snapshot;
+      document.addEventListener('fullscreenchange',()=>{
+        if(document.fullscreenElement) snapshot = stage.getAttribute('style');
+        else stage.setAttribute('style',snapshot);
+      });
+    });
+    await page.click('#go');
+    await page.waitForFunction(()=>document.fullscreenElement===stage);
+    await page.click('#inside');
+    assert.equal(await page.locator('#comments').evaluate(button=>{
+      const r=button.getBoundingClientRect();
+      return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===button;
+    }),true,'The restored player must not cover the comments');
+    await page.goto('https://main.test/native');
+    await page.click('#go');
+    await page.evaluate(()=>{
+      original.webkitPresentationMode='inline';
+      original.dispatchEvent(new Event('webkitpresentationmodechanged'));
+    });
+    await page.waitForFunction(()=>document.fullscreenElement===null && count===2);
+    assert.deepEqual(await page.evaluate(()=>events),['video-enter'],'Inline return needs no second exit command');
     await page.goto('https://main.test/css');
     for(let i=0;i<2;i++){
       await page.click('#go');
@@ -125,6 +154,11 @@ const script=fs.readFileSync('App/QuietFullscreenController.swift','utf8').split
     });
     await page.waitForFunction(()=>document.fullscreenElement===null);
     assert.equal(await child.locator('#stage').evaluate(e=>e.hasAttribute('popover')),false);
+    await child.locator('#go').click();
+    await page.waitForFunction(()=>document.fullscreenElement===document.querySelector('iframe'));
+    await page.evaluate(()=>document.querySelector('iframe').dispatchEvent(new Event('load')));
+    await page.waitForFunction(()=>document.fullscreenElement===null);
+    assert.equal(await page.locator('iframe').evaluate(frame=>frame.getBoundingClientRect().width<420),true);
     assert.match(fs.readFileSync('App/BrowserTab.swift','utf8'),/isElementFullscreenEnabled = false/);
     console.log('Quiet fullscreen passed: disabled-native API capabilities/events, own prefixed prototypes, native-video fallback, policy/iframe denial, decoded video and retained PiP/iframe handoff. Native video/PiP APIs are mocked; physical WebKit banner acceptance is not claimed.');
   } finally {await browser.close();}
