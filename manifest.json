@@ -2,6 +2,38 @@
   "releases": [
     {
       "file": "PersonalBrowser.ipa",
+      "sha256": "4e9a77d706e51d9fccdbe641ba1e181c54f90c344ef9393db6d3610e5bd24eb2",
+      "bundle_id": "local.personalbrowser.app",
+      "version": "0.17.2",
+      "build": "122",
+      "minimum_ios": "17.0",
+      "target_ios": "18.4.1",
+      "architecture": "arm64",
+      "platform": "iOS device",
+      "embedded_profile": false,
+      "signature_resources": false,
+      "installation_verified": false,
+      "source_commit": "33507288cd3d996b0db591ddb4cdef2de3187259",
+      "data_schema": 1,
+      "size": 5867114,
+      "date": "2026-12-24T11:59:00.908402+00:00",
+      "description": "動画の全画面表示を解除した後に、黒い背景がコメント欄やページの操作ボタンを覆うことがある問題を修正しました。",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "閲覧中のWebサイトでカメラを使用するために必要です。",
+          "NSFaceIDUsageDescription": "このブラウザのパスワード保管庫を安全に開くために使用します。",
+          "NSLocalNetworkUsageDescription": "自宅のネットワークにある自作アプリや動画サーバーへ接続するために使用します。",
+          "NSMicrophoneUsageDescription": "閲覧中のWebサイトでマイクを使用するために必要です。",
+          "NSMotionUsageDescription": "動画を全画面で表示する際に、端末の傾きに合わせて画面の向きを調整します。",
+          "NSPhotoLibraryAddUsageDescription": "Webページの画像を写真ライブラリに保存するために使用します。",
+          "NSPhotoLibraryUsageDescription": "Webページから選んだ画像を写真に保存するために使用します。"
+        }
+      },
+      "tag": "v0.17.2-build.122"
+    },
+    {
+      "file": "PersonalBrowser.ipa",
       "sha256": "835abb388368cc1c56b5105bb8a7e408e5d4d15776c358c02276a215d5c6110f",
       "bundle_id": "local.personalbrowser.app",
       "version": "0.17.1",

@@ -12,6 +12,16 @@
       "iconURL": "https://raw.githubusercontent.com/koyuuuuu/personal-browser-distribution/main/icon.png",
       "versions": [
         {
+          "version": "0.17.2",
+          "buildVersion": "122",
+          "date": "2026-12-24T11:59:00.908402+00:00",
+          "localizedDescription": "動画の全画面表示を解除した後に、黒い背景がコメント欄やページの操作ボタンを覆うことがある問題を修正しました。",
+          "downloadURL": "https://github.com/koyuuuuu/personal-browser-distribution/releases/download/v0.17.2-build.122/PersonalBrowser.ipa",
+          "size": 5867114,
+          "minOSVersion": "17.0",
+          "sha256": "4e9a77d706e51d9fccdbe641ba1e181c54f90c344ef9393db6d3610e5bd24eb2"
+        },
+        {
           "version": "0.17.1",
           "buildVersion": "121",
           "date": "2026-12-19T15:58:21.752237+00:00",
