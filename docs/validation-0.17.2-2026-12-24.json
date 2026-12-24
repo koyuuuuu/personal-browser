@@ -1,0 +1,39 @@
+{
+  "date_utc": "2026-12-24",
+  "version": "0.17.2",
+  "build": "122",
+  "source_commit": "33507288cd3d996b0db591ddb4cdef2de3187259",
+  "tag": "v0.17.2-build.122",
+  "ci_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/51579720379",
+  "delivery_status": "published",
+  "implementation": "Scope temporary fullscreen CSS to the active element, reconcile inline transitions when WebKit omits the end event, and release expanded iframe layout on reload.",
+  "verification": {
+    "normal_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/51579702988",
+    "normal_run_conclusion": "cancelled",
+    "python_tooling": 63,
+    "project_check": "passed",
+    "chromium_fullscreen": "Passed comment hit testing, simulated video mode changes, iframe restoration and PiP handoff. Native iOS presentation APIs were mocked.",
+    "native_release_build": "passed",
+    "public_delivery_and_local_ipa_match": true,
+    "device_verification_pending": [
+      "Return from fullscreen to video and comments on the affected iPhone site"
+    ]
+  },
+  "public_release": "https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.17.2-build.122",
+  "ipa": {
+    "file": "PersonalBrowser.ipa",
+    "sha256": "4e9a77d706e51d9fccdbe641ba1e181c54f90c344ef9393db6d3610e5bd24eb2",
+    "bundle_id": "local.personalbrowser.app",
+    "version": "0.17.2",
+    "build": "122",
+    "minimum_ios": "17.0",
+    "target_ios": "18.4.1",
+    "architecture": "arm64",
+    "platform": "iOS device",
+    "embedded_profile": false,
+    "signature_resources": false,
+    "installation_verified": false,
+    "size": 5867114,
+    "data_schema": 1
+  }
+}
