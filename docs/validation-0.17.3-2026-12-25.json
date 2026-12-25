@@ -1,0 +1,39 @@
+{
+  "date_utc": "2026-12-25",
+  "version": "0.17.3",
+  "build": "123",
+  "source_commit": "836297a774b12313f39375471c4321b6b17c5e9d",
+  "tag": "v0.17.3-build.123",
+  "ci_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/51724570209",
+  "delivery_status": "published",
+  "implementation": "Keep page-world media scripts out of Niconico account pages and verification frames, handle challenge responses and allow narrowly scoped verification resources in network filters.",
+  "verification": {
+    "normal_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/51724557693",
+    "normal_run_conclusion": "cancelled",
+    "python_tooling": 63,
+    "project_check": "passed",
+    "chromium_fixtures": "Verification resource scope, page and iframe isolation, fullscreen and playback policy checks passed. Native presentation APIs were mocked.",
+    "native_release_build": "passed",
+    "public_delivery_and_local_ipa_match": true,
+    "device_verification_pending": [
+      "Turnstile completion in WKWebView on the Niconico login page. No sign-in performed."
+    ]
+  },
+  "public_release": "https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.17.3-build.123",
+  "ipa": {
+    "file": "PersonalBrowser.ipa",
+    "sha256": "a28d0a6542b85e6517a9accf07bdb6b87d21f164290a1cf4beb329398ec1a084",
+    "bundle_id": "local.personalbrowser.app",
+    "version": "0.17.3",
+    "build": "123",
+    "minimum_ios": "17.0",
+    "target_ios": "18.4.1",
+    "architecture": "arm64",
+    "platform": "iOS device",
+    "embedded_profile": false,
+    "signature_resources": false,
+    "installation_verified": false,
+    "size": 5868918,
+    "data_schema": 1
+  }
+}

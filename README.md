@@ -2,7 +2,7 @@
 
 iPhone 12 / iOS 18.4.1向けの個人用ブラウザ。SwiftUIとWKWebViewで新規実装し、Windowsで編集、クラウドmacOSでビルド、SideStoreで実機へ導入・再署名する。
 
-**最新配信版は0.17.2 build 122。全画面解除後に黒い背景がコメント欄を覆う問題を修正。** [リリース](https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.17.2-build.122)、[配信記録](docs/validation-0.17.2-2026-12-24.json)。本体ソースは[koyuuuuu/personal-browser](https://github.com/koyuuuuu/personal-browser)で公開し、標準の公開リポジトリ用Actionsランナーを利用する。
+**最新配信版は0.17.3 build 123。ニコニコのログイン画面とCloudflareの検証画面での互換性を改善。** [リリース](https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.17.3-build.123)、[配信記録](docs/validation-0.17.3-2026-12-25.json)。本体ソースは[koyuuuuu/personal-browser](https://github.com/koyuuuuu/personal-browser)で公開し、標準の公開リポジトリ用Actionsランナーを利用する。
 
 [v0.1.0の保存済みリリース](https://github.com/koyuuuuu/personal-browser/releases/tag/v0.1.0)から、初期版のビルド元とIPA保管先を参照できる。初期IPAは`ipa-archive`ブランチ、新版はGitHub Releasesに保存し、Actionsの1日保持期限が過ぎても取得できる。arm64実機用、最低iOS 17.0。SideStoreで個人用に署名して導入する。現在は本体リポジトリ全体が公開されている。
 
