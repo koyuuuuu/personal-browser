@@ -77,7 +77,7 @@ final class BackgroundAudioController: ObservableObject {
         entries[ObjectIdentifier(view)] = Entry(view, tabID: tabID)
         let content = view.configuration.userContentController
         content.add(BackgroundAudioHandler(owner: self), contentWorld: .defaultClient, name: "browserBackgroundAudio")
-        content.addUserScript(WKUserScript(source: BackgroundAudioScript.pauseIntent, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        content.addUserScript(PageMediaScript.make(BackgroundAudioScript.pauseIntent))
         content.addUserScript(WKUserScript(source: BackgroundAudioScript.source, injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .defaultClient))
     }
     func detach(_ view: WKWebView) {

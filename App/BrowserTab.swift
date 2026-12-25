@@ -28,6 +28,23 @@ final class JavaScriptDialog: Identifiable {
     }
 }
 
+// Only the media adapters run in the page's JavaScript world. Verification
+// widgets need their own DOM APIs and must not send player messages to the parent.
+@MainActor
+enum PageMediaScript {
+    // Niconico embeds Turnstile in its account SPA, without an interstitial.
+    static let prefix = #"""
+    if (location.origin !== 'https://challenges.cloudflare.com' &&
+        location.origin !== 'https://account.nicovideo.jp' &&
+        !(location.protocol === 'https:' && location.pathname.startsWith('/cdn-cgi/challenge-platform/'))) {
+    """#
+
+    static func make(_ source: String) -> WKUserScript {
+        WKUserScript(source: prefix + "\n" + source + "\n}", injectionTime: .atDocumentStart,
+                     forMainFrameOnly: false, in: .page)
+    }
+}
+
 @MainActor
 final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, UIScrollViewDelegate {
     let id: UUID
@@ -118,6 +135,7 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
     private var observations: [NSKeyValueObservation] = []
     private var mediaFrames: [String: Bool] = [:]
     private var pipFrames: [String: Bool] = [:]
+    private var suspendedPageScripts: [WKUserScript] = []
     private var appliedRules: [WKContentRuleList] = []
     private var appliedBlockingID: UUID?
     private var blockingRequest = UUID()
@@ -157,7 +175,7 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
         configuration.userContentController = WKUserContentController()
         let handler = MediaMessageHandler(tab: self)
         configuration.userContentController.add(handler, name: "personalBrowserMedia")
-        configuration.userContentController.addUserScript(WKUserScript(source: Self.mediaScript, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        configuration.userContentController.addUserScript(PageMediaScript.make(Self.mediaScript))
         let view = SelectedTextWebView(frame: .zero, configuration: configuration)
         view.onSelection = { [weak self] in self?.selectedText = $0 }
         view.onSearch = { [weak self] in self?.onSearchText?($0) }
@@ -343,6 +361,7 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
         liveWebView?.scrollView.delegate = nil
         liveWebView?.stopLoading(); liveWebView?.navigationDelegate = nil; liveWebView?.uiDelegate = nil
         liveWebView?.configuration.userContentController.removeScriptMessageHandler(forName: "personalBrowserMedia")
+        suspendedPageScripts.removeAll()
         observations.removeAll(); appliedRules = []; appliedBlockingID = nil; blockingRequest = UUID(); liveWebView = nil
         mediaFrames.removeAll(); pipFrames.removeAll(); hasActiveMedia = false; isPictureInPicture = false
     }
@@ -418,6 +437,11 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        // Re-arm future documents, including history restores without a new
+        // response. Adding user scripts does not execute them in this document.
+        if webView === liveWebView, !suspendedPageScripts.isEmpty {
+            configurePageMediaScripts(webView.configuration.userContentController, challenge: false)
+        }
         pageUnavailable = false
         if let url = webView.url {
             self.url = url
@@ -638,9 +662,35 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
         }
     }
 
+    private func configurePageMediaScripts(_ controller: WKUserContentController, challenge: Bool) {
+        if challenge {
+            guard suspendedPageScripts.isEmpty else { return }
+            let scripts = controller.userScripts
+            suspendedPageScripts = scripts.filter { $0.source.hasPrefix(PageMediaScript.prefix) }
+            guard !suspendedPageScripts.isEmpty else { return }
+            controller.removeAllUserScripts()
+            for script in scripts where !script.source.hasPrefix(PageMediaScript.prefix) {
+                controller.addUserScript(script)
+            }
+        } else if !suspendedPageScripts.isEmpty {
+            // Keep any isolated-world preference changes made during verification.
+            suspendedPageScripts.forEach(controller.addUserScript)
+            suspendedPageScripts.removeAll()
+        }
+    }
+
     func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
                  decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
         if navigationResponse.canShowMIMEType {
+            if navigationResponse.isForMainFrame, webView === liveWebView {
+                // An interstitial can have exactly the same URL as the normal page.
+                // Choose scripts before allowing the document, without replaying
+                // the request or changing its cookies, user agent or data store.
+                let http = navigationResponse.response as? HTTPURLResponse
+                let challenge = http?.url?.scheme?.lowercased() == "https" &&
+                    http?.value(forHTTPHeaderField: "cf-mitigated")?.lowercased() == "challenge"
+                configurePageMediaScripts(webView.configuration.userContentController, challenge: challenge)
+            }
             decisionHandler(.allow)
         } else {
             pendingRecoveryRequest = nil

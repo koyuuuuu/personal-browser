@@ -15,7 +15,7 @@ final class QuietFullscreenController: NSObject, WKScriptMessageHandler {
         super.init()
         let content = view.configuration.userContentController
         content.add(self, contentWorld: .page, name: "browserQuietFullscreen")
-        content.addUserScript(WKUserScript(source: Self.script, injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .page))
+        content.addUserScript(PageMediaScript.make(Self.script))
     }
     func reset() {
         exit()

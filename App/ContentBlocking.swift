@@ -4,6 +4,24 @@ import CryptoKit
 import WebKit
 import UIKit
 
+// WebKit evaluates each compiled list separately. Keep the exceptions local
+// to verification resources, including the same-site settings request blocked
+// by some strong profiles. Never change the downloaded files or their hashes.
+private enum VerificationResources {
+    static let exceptions = #"""
+    {"trigger":{"url-filter":"^https://challenges\\.cloudflare\\.com/turnstile/","resource-type":["script"]},"action":{"type":"ignore-previous-rules"}},
+    {"trigger":{"url-filter":"^https://challenges\\.cloudflare\\.com/cdn-cgi/challenge-platform/"},"action":{"type":"ignore-previous-rules"}},
+    {"trigger":{"url-filter":"^https://[^/]+/cdn-cgi/challenge-platform/","load-type":["first-party"]},"action":{"type":"ignore-previous-rules"}},
+    {"trigger":{"url-filter":"^https://[^/]+/api/user/turnstile-config$","load-type":["first-party"],"resource-type":["raw"]},"action":{"type":"ignore-previous-rules"}}
+    """#
+
+    static func networkRules(_ json: String) throws -> String {
+        // The input is already a validated nonempty JSON array.
+        guard let end = json.lastIndex(of: "]") else { throw BlockingDataError.invalid }
+        return String(json[..<end]) + "," + exceptions + "]"
+    }
+}
+
 /// Only WebKit rule data is downloaded; browsing URLs are never sent to a filtering service.
 @MainActor
 final class ContentBlocking: ObservableObject {
@@ -76,7 +94,7 @@ final class ContentBlocking: ObservableObject {
         let task = Task { @MainActor () throws -> [WKContentRuleList] in
             var output: [WKContentRuleList] = []
             for file in selected {
-                let identifier = "PB-filter-v1-" + file.sha256
+                let identifier = (file.kind == "network" ? "PB-filter-v2-" : "PB-filter-v1-") + file.sha256
                 let cached: WKContentRuleList? = await withCheckedContinuation { continuation in
                     WKContentRuleListStore.default().lookUpContentRuleList(forIdentifier: identifier) { list, _ in
                         continuation.resume(returning: list)
@@ -90,7 +108,7 @@ final class ContentBlocking: ObservableObject {
                     guard SHA256.hash(data: data).map({ String(format: "%02x", $0) }).joined() == file.sha256 else { throw BlockingDataError.invalid }
                     try file.validate(data)
                     guard let json = String(data: data, encoding: .utf8) else { throw BlockingDataError.invalid }
-                    return json
+                    return file.kind == "network" ? try VerificationResources.networkRules(json) : json
                 }.value
                 let list: WKContentRuleList = try await withCheckedThrowingContinuation { continuation in
                     WKContentRuleListStore.default().compileContentRuleList(forIdentifier: identifier, encodedContentRuleList: json) { list, error in
