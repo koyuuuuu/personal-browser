@@ -2,6 +2,38 @@
   "releases": [
     {
       "file": "PersonalBrowser.ipa",
+      "sha256": "a28d0a6542b85e6517a9accf07bdb6b87d21f164290a1cf4beb329398ec1a084",
+      "bundle_id": "local.personalbrowser.app",
+      "version": "0.17.3",
+      "build": "123",
+      "minimum_ios": "17.0",
+      "target_ios": "18.4.1",
+      "architecture": "arm64",
+      "platform": "iOS device",
+      "embedded_profile": false,
+      "signature_resources": false,
+      "installation_verified": false,
+      "source_commit": "836297a774b12313f39375471c4321b6b17c5e9d",
+      "data_schema": 1,
+      "size": 5868918,
+      "date": "2026-12-25T04:33:56.020603+00:00",
+      "description": "ニコニコのログイン画面などでCloudflareの検証が進まない問題に対し、動画用の処理と広告フィルターの適用範囲を調整しました。",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "閲覧中のWebサイトでカメラを使用するために必要です。",
+          "NSFaceIDUsageDescription": "このブラウザのパスワード保管庫を安全に開くために使用します。",
+          "NSLocalNetworkUsageDescription": "自宅のネットワークにある自作アプリや動画サーバーへ接続するために使用します。",
+          "NSMicrophoneUsageDescription": "閲覧中のWebサイトでマイクを使用するために必要です。",
+          "NSMotionUsageDescription": "動画を全画面で表示する際に、端末の傾きに合わせて画面の向きを調整します。",
+          "NSPhotoLibraryAddUsageDescription": "Webページの画像を写真ライブラリに保存するために使用します。",
+          "NSPhotoLibraryUsageDescription": "Webページから選んだ画像を写真に保存するために使用します。"
+        }
+      },
+      "tag": "v0.17.3-build.123"
+    },
+    {
+      "file": "PersonalBrowser.ipa",
       "sha256": "4e9a77d706e51d9fccdbe641ba1e181c54f90c344ef9393db6d3610e5bd24eb2",
       "bundle_id": "local.personalbrowser.app",
       "version": "0.17.2",

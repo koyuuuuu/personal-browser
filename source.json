@@ -12,6 +12,16 @@
       "iconURL": "https://raw.githubusercontent.com/koyuuuuu/personal-browser-distribution/main/icon.png",
       "versions": [
         {
+          "version": "0.17.3",
+          "buildVersion": "123",
+          "date": "2026-12-25T04:33:56.020603+00:00",
+          "localizedDescription": "ニコニコのログイン画面などでCloudflareの検証が進まない問題に対し、動画用の処理と広告フィルターの適用範囲を調整しました。",
+          "downloadURL": "https://github.com/koyuuuuu/personal-browser-distribution/releases/download/v0.17.3-build.123/PersonalBrowser.ipa",
+          "size": 5868918,
+          "minOSVersion": "17.0",
+          "sha256": "a28d0a6542b85e6517a9accf07bdb6b87d21f164290a1cf4beb329398ec1a084"
+        },
+        {
           "version": "0.17.2",
           "buildVersion": "122",
           "date": "2026-12-24T11:59:00.908402+00:00",
