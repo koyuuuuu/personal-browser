@@ -2,6 +2,38 @@
   "releases": [
     {
       "file": "PersonalBrowser.ipa",
+      "sha256": "49daba09f2e0722bdb369edde3fa60115394bc6aa2c754fb63355b0446f9c535",
+      "bundle_id": "local.personalbrowser.app",
+      "version": "0.18.0",
+      "build": "124",
+      "minimum_ios": "17.0",
+      "target_ios": "18.4.1",
+      "architecture": "arm64",
+      "platform": "iOS device",
+      "embedded_profile": false,
+      "signature_resources": false,
+      "installation_verified": false,
+      "source_commit": "3e32d1a1dfbd98dbdb8328e54c9b6ed1ae011df6",
+      "data_schema": 1,
+      "size": 5897238,
+      "date": "2026-12-26T19:07:26.628561+00:00",
+      "description": "ツールバーが隠れているときに画面下端の余白をタップすると再表示できます。ダウンロード一覧から画像や動画を写真アプリに保存できるようになりました。",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "閲覧中のWebサイトでカメラを使用するために必要です。",
+          "NSFaceIDUsageDescription": "このブラウザのパスワード保管庫を安全に開くために使用します。",
+          "NSLocalNetworkUsageDescription": "自宅のネットワークにある自作アプリや動画サーバーへ接続するために使用します。",
+          "NSMicrophoneUsageDescription": "閲覧中のWebサイトでマイクを使用するために必要です。",
+          "NSMotionUsageDescription": "動画を全画面で表示する際に、端末の傾きに合わせて画面の向きを調整します。",
+          "NSPhotoLibraryAddUsageDescription": "Webページやダウンロード一覧で選んだ画像や動画を写真アプリに保存します。",
+          "NSPhotoLibraryUsageDescription": "Webページから選んだ画像を写真に保存するために使用します。"
+        }
+      },
+      "tag": "v0.18.0-build.124"
+    },
+    {
+      "file": "PersonalBrowser.ipa",
       "sha256": "a28d0a6542b85e6517a9accf07bdb6b87d21f164290a1cf4beb329398ec1a084",
       "bundle_id": "local.personalbrowser.app",
       "version": "0.17.3",
@@ -1046,7 +1078,7 @@
           "NSLocalNetworkUsageDescription": "自宅のネットワークにある自作アプリや動画サーバーへ接続するために使用します。",
           "NSMicrophoneUsageDescription": "閲覧中のWebサイトでマイクを使用するために必要です。",
           "NSMotionUsageDescription": "動画を全画面で表示する際に、端末の傾きに合わせて画面の向きを調整します。",
-          "NSPhotoLibraryAddUsageDescription": "Webページの画像を写真ライブラリに保存するために使用します。",
+          "NSPhotoLibraryAddUsageDescription": "Webページやダウンロード一覧で選んだ画像や動画を写真アプリに保存します。",
           "NSPhotoLibraryUsageDescription": "Webページから選んだ画像を写真に保存するために使用します。"
         }
       }
