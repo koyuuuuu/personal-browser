@@ -46,6 +46,24 @@ struct TabBrowserView: View {
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .accessibilityHidden(menuPresented)
+            .overlay {
+                // Only the home-indicator strip is tappable. Leave the page's
+                // viewport and its bottom controls at their original size.
+                if !store.chromeVisible, !store.overviewPresented, !tab.isPageFullscreen,
+                   !keyboardVisible, geometry.safeAreaInsets.bottom > 0 {
+                    Button(action: store.revealChrome) {
+                        Color.clear
+                            .frame(maxWidth: .infinity)
+                            .frame(height: geometry.safeAreaInsets.bottom)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("ツールバーを表示")
+                    .accessibilityIdentifier("revealBottomToolbar")
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+                    .ignoresSafeArea(.container, edges: .bottom)
+                }
+            }
             .overlayPreferenceValue(BrowserMenuAnchor.self) { anchor in
                 if menuPresented, let anchor {
                     GeometryReader { layout in

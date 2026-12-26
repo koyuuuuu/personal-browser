@@ -1,5 +1,6 @@
 import SwiftUI
 import WebKit
+import UniformTypeIdentifiers
 import AVFoundation
 import Security
 import CryptoKit
@@ -143,6 +144,7 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
     private var pendingRequest: URL?
     private var snapshotInProgress = false
     private var downloads: [ObjectIdentifier: (WKDownload, URL?)] = [:]
+    var activeDownloadURLs: [URL] { downloads.values.compactMap { $0.1 } }
 
     init(id: UUID = UUID(), isPrivate: Bool, configuration: WKWebViewConfiguration? = nil) {
         self.id = id; self.isPrivate = isPrivate; self.suppliedConfiguration = configuration
@@ -773,8 +775,13 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
         let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Downloads", isDirectory: true)
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            let name = URL(fileURLWithPath: suggestedFilename).lastPathComponent
-            let target = folder.appendingPathComponent(String(UUID().uuidString.prefix(8)) + "-" + (name.isEmpty ? "download" : name))
+            var name = suggestedFilename.isEmpty ? "download" : (suggestedFilename as NSString).lastPathComponent
+            if (name as NSString).pathExtension.isEmpty, let mime = response.mimeType,
+               let type = UTType(mimeType: mime), type.conforms(to: .image) || type.conforms(to: .movie),
+               let suffix = type.preferredFilenameExtension {
+                name += "." + suffix
+            }
+            let target = folder.appendingPathComponent(String(UUID().uuidString.prefix(8)) + "-" + name)
             downloads[ObjectIdentifier(download)] = (download, target)
             completionHandler(target)
         } catch { errorMessage = "保存先を作成できませんでした。"; completionHandler(nil) }

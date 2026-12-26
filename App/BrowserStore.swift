@@ -70,7 +70,15 @@ final class BrowserStore: ObservableObject {
     private var restoring = true
     var directory: URL { storage.fileURL.deletingLastPathComponent() }
     var downloadDirectory: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Downloads", isDirectory: true) }
-    var downloadedFiles: [URL] { ((try? FileManager.default.contentsOfDirectory(at: downloadDirectory, includingPropertiesForKeys: [.creationDateKey])) ?? []).sorted { $0.lastPathComponent < $1.lastPathComponent } }
+    @Published private(set) var downloadRevision = 0
+    var downloadedFiles: [URL] {
+        let active = Set(tabs.flatMap(\.activeDownloadURLs))
+        let files = try? FileManager.default.contentsOfDirectory(at: downloadDirectory,
+            includingPropertiesForKeys: [.isRegularFileKey], options: .skipsHiddenFiles)
+        return (files ?? []).filter { url in
+            !active.contains(url) && (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+        }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
 
     var selectedTab: BrowserTab? { tabs.first { $0.id == selectedID } }
 
@@ -223,7 +231,10 @@ final class BrowserStore: ObservableObject {
         tab.onSaveLink = { [weak self] url in self?.saveLinkRequest = ShareRequest(url: url) }
         tab.onOpenInSafari = { [weak self] url in self?.safariRequest = ShareRequest(url: url) }
         tab.onOpenInBrowser = { [weak self] url in self?.externalURL = url }
-        tab.onDownload = { [weak self] _ in self?.notice = "ダウンロードしました。メニューの「ダウンロード」から共有・保存できます。" }
+        tab.onDownload = { [weak self] _ in
+            self?.downloadRevision += 1
+            self?.notice = "ダウンロードしました。メニューの「ダウンロード」から共有・保存できます。"
+        }
         tab.onClose = { [weak self, weak tab] in
             if let tab { self?.close(tab) }
         }

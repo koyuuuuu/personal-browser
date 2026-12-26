@@ -1,4 +1,6 @@
 import SwiftUI
+import Photos
+import UniformTypeIdentifiers
 
 @MainActor
 struct LibraryView: View {
@@ -204,25 +206,119 @@ struct DownloadsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var files: [URL] = []
     @State private var confirmDelete: URL?
+    @State private var saving: URL?
+    @State private var saved: Set<URL> = []
+    @State private var saveError: String?
+
+    private func photoResource(for url: URL) -> PHAssetResourceType? {
+        guard let type = UTType(filenameExtension: url.pathExtension) else { return nil }
+        if type.conforms(to: .image) { return .photo }
+        if type.conforms(to: .movie) { return .video }
+        return nil
+    }
+
+    private func saveToPhotos(_ url: URL, type: PHAssetResourceType, filename: String) {
+        guard saving == nil, !saved.contains(url) else { return }
+        saving = url
+        Task {
+            defer { saving = nil }
+            let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+            guard status == .authorized || status == .limited else {
+                saveError = status == .restricted
+                    ? "この端末では写真への追加が制限されています。"
+                    : "iPhoneの設定でPersonal Browserに写真への追加を許可してください。"
+                return
+            }
+            do {
+                try await PHPhotoLibrary.shared().performChanges {
+                    let options = PHAssetResourceCreationOptions()
+                    options.originalFilename = filename
+                    options.shouldMoveFile = false
+                    PHAssetCreationRequest.forAsset().addResource(with: type, fileURL: url, options: options)
+                }
+                saved.insert(url)
+            } catch {
+                saveError = "写真に保存できませんでした。ファイルの形式と端末の空き容量を確認してください。"
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func photoButton(_ url: URL, type: PHAssetResourceType, filename: String) -> some View {
+        if saving == url {
+            HStack {
+                ProgressView().controlSize(.small)
+                Text("保存中…")
+            }
+        } else if saved.contains(url) {
+            Label("写真に保存しました", systemImage: "checkmark.circle")
+                .foregroundStyle(.secondary)
+        } else {
+            Button {
+                saveToPhotos(url, type: type, filename: filename)
+            } label: {
+                Label("写真に保存", systemImage: "photo.badge.plus")
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .disabled(saving != nil)
+            .accessibilityHint(Text(filename))
+        }
+    }
+
     var body: some View {
         NavigationStack {
             List {
                 ForEach(files, id: \.self) { url in
+                    let filename = String(url.lastPathComponent.dropFirst(9))
                     HStack {
-                        Text(String(url.lastPathComponent.dropFirst(9))).font(.callout).lineLimit(2)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(filename).font(.callout).lineLimit(2)
+                            if let type = photoResource(for: url) {
+                                photoButton(url, type: type, filename: filename)
+                                    .font(.subheadline)
+                            }
+                        }
                         Spacer()
-                        ShareLink(item: url) { Label("共有・ファイルに保存", systemImage: "square.and.arrow.up").labelStyle(.iconOnly) }
+                        ShareLink(item: url) {
+                            Label("共有・ファイルに保存", systemImage: "square.and.arrow.up")
+                                .labelStyle(.iconOnly).frame(width: 44, height: 44)
+                        }
                     }
-                    .swipeActions { Button("削除", role: .destructive) { confirmDelete = url } }
+                    .buttonStyle(.borderless)
+                    .swipeActions {
+                        if saving != url {
+                            Button("削除", role: .destructive) { confirmDelete = url }
+                        }
+                    }
                 }
                 if files.isEmpty { Text("ダウンロードしたファイルはありません").foregroundStyle(.secondary) }
             }
             .navigationTitle("ダウンロード")
-            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("閉じる") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("閉じる") { dismiss() }.disabled(saving != nil)
+                }
+            }
+            .interactiveDismissDisabled(saving != nil)
             .onAppear { files = store.downloadedFiles }
+            .onChange(of: store.downloadRevision) { _, _ in files = store.downloadedFiles }
+            .alert("写真への保存", isPresented: Binding(
+                get: { saveError != nil },
+                set: { if !$0 { saveError = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(saveError ?? "") }
             .confirmationDialog("このファイルを削除しますか？", isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }), titleVisibility: .visible) {
                 Button("削除", role: .destructive) {
-                    if let url = confirmDelete { do { try FileManager.default.removeItem(at: url); files = store.downloadedFiles } catch { store.notice = "ファイルを削除できませんでした。" } }
+                    if let url = confirmDelete, saving != url {
+                        do {
+                            try FileManager.default.removeItem(at: url)
+                            files = store.downloadedFiles
+                        } catch {
+                            store.notice = "ファイルを削除できませんでした。"
+                        }
+                    }
                     confirmDelete = nil
                 }
             }
