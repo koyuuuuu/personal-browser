@@ -1,0 +1,39 @@
+{
+  "date_utc": "2026-12-26",
+  "version": "0.18.0",
+  "build": "124",
+  "source_commit": "3e32d1a1dfbd98dbdb8328e54c9b6ed1ae011df6",
+  "tag": "v0.18.0-build.124",
+  "ci_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/51993956093",
+  "delivery_status": "published",
+  "implementation": "Tap the bottom safe area to reveal hidden browser controls. Save a downloaded image or movie to Photos using add-only access and keep the original download.",
+  "verification": {
+    "normal_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/51993937908",
+    "normal_run_conclusion": "cancelled",
+    "python_tooling": 63,
+    "project_check": "passed",
+    "native_release_build": "passed",
+    "public_delivery_and_local_ipa_match": true,
+    "device_verification_pending": [
+      "Tap the home indicator area after scrolling and save downloaded images and videos to Photos on iPhone."
+    ],
+    "ipa_inspection": "Verified photo usage text, PhotoKit import symbols and toolbar recovery control identifier in the Release package."
+  },
+  "public_release": "https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.18.0-build.124",
+  "ipa": {
+    "file": "PersonalBrowser.ipa",
+    "sha256": "49daba09f2e0722bdb369edde3fa60115394bc6aa2c754fb63355b0446f9c535",
+    "bundle_id": "local.personalbrowser.app",
+    "version": "0.18.0",
+    "build": "124",
+    "minimum_ios": "17.0",
+    "target_ios": "18.4.1",
+    "architecture": "arm64",
+    "platform": "iOS device",
+    "embedded_profile": false,
+    "signature_resources": false,
+    "installation_verified": false,
+    "size": 5897238,
+    "data_schema": 1
+  }
+}
