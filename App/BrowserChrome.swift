@@ -25,6 +25,23 @@ struct TabBrowserView: View {
         (!tab.isPrivate || PasswordVault.shared.allowPrivateFill) && passwordActionsAllowed && passwordForms.targets(for: tab).contains { $0.focused && $0.currentPassword }
     }
     var body: some View {
+        connectedBrowser.confirmationDialog("ログイン互換モード", isPresented: Binding(
+            get: { loginReloadURL != nil },
+            set: { if !$0 { loginReloadURL = nil } }
+        ), titleVisibility: .visible, presenting: loginReloadURL) { target in
+            Button("再読み込み") { tab.toggleLoginCompatibility(for: target) }
+            Button("キャンセル", role: .cancel) {}
+        } message: { target in
+            if tab.loginCompatibilityEnabled {
+                Text("通常の設定でページを再読み込みします。")
+            } else {
+                let host = target.host ?? "現在のサイト"
+                Text("このタブの\(host)で広告ブロックと動画の拡張機能を停止します。新規ウィンドウが許可されている場合は自動で開けるようになります。再読み込みで入力内容が消える場合があります。")
+            }
+        }
+    }
+
+    private var browserLayout: some View {
         GeometryReader { geometry in
             let landscape = geometry.size.width > geometry.size.height && geometry.size.width > 550
             VStack(spacing: 0) {
@@ -75,6 +92,10 @@ struct TabBrowserView: View {
             .onAppear { store.setLandscape(landscape) }
             .onChange(of: landscape) { _, value in addressFocused = false; swipe.cancel(); store.setLandscape(value) }
         }
+    }
+
+    private var connectedBrowser: some View {
+        browserLayout
         .overlay {
             PasswordKeyboardObserver { keyboardVisible = $0 }
                 .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
@@ -96,17 +117,6 @@ struct TabBrowserView: View {
         .onChange(of: addressFocused) { _, focused in if !focused { address = SearchAddress.display(tab.url) } }
         .onChange(of: tab.dialog?.id) { _, _ in promptText = tab.dialog?.defaultText ?? "" }
         .onDisappear { tab.dialog?.resolve(nil); tab.dialog = nil }
-        .confirmationDialog("ログイン互換モード", isPresented: Binding(
-            get: { loginReloadURL != nil },
-            set: { if !$0 { loginReloadURL = nil } }
-        ), titleVisibility: .visible, presenting: loginReloadURL) { target in
-            Button("再読み込み") { tab.toggleLoginCompatibility(for: target) }
-            Button("キャンセル", role: .cancel) {}
-        } message: { target in
-            Text(tab.loginCompatibilityEnabled
-                ? "通常の設定でページを再読み込みします。"
-                : "このタブの\(target.host ?? "現在のサイト")で広告ブロックと動画の拡張機能を停止します。新規ウィンドウが許可されている場合は自動で開けるようになります。再読み込みで入力内容が消える場合があります。")
-        }
         .alert("Webページからのメッセージ", isPresented: Binding(get: { tab.dialog != nil }, set: { if !$0 { finishDialog(nil) } }), presenting: tab.dialog) { dialog in
             if dialog.kind == .prompt { TextField("入力", text: $promptText) }
             Button("OK") { finishDialog(dialog.kind == .prompt ? promptText : "OK") }
