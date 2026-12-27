@@ -1,10 +1,10 @@
 {
-  "version": "0.18.0",
+  "version": "0.18.1",
   "bundle_id": "local.personalbrowser.app",
   "data_schema": 1,
   "public_repository": "koyuuuuu/personal-browser-distribution",
   "name": "Personal Browser",
   "developer_name": "Personal Browser",
   "description": "自分専用のブラウザ。タブ、履歴、ブックマーク、プライベート閲覧、UIカスタマイズに対応。",
-  "release_notes": "ツールバーが隠れているときに画面下端の余白をタップすると再表示できます。ダウンロード一覧から画像や動画を写真アプリに保存できるようになりました。"
+  "release_notes": "Cloudflare管理画面などでログイン処理に干渉し得る動画用の処理を抑え、認証用タブを閉じた際に元のタブへ戻るよう修正しました。メニューからサイトごとにログイン互換モードで再読み込みできます。"
 }

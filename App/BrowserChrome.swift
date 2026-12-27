@@ -14,6 +14,7 @@ struct TabBrowserView: View {
     @State private var address = ""
     @State private var promptText = ""
     @State private var menuPresented = false
+    @State private var loginReloadURL: URL?
     // Only the overlay observes per-frame gesture changes. WebSurface and chrome
     // do not rebuild for every finger position.
     @State private var swipe = AddressSwipeController()
@@ -95,6 +96,17 @@ struct TabBrowserView: View {
         .onChange(of: addressFocused) { _, focused in if !focused { address = SearchAddress.display(tab.url) } }
         .onChange(of: tab.dialog?.id) { _, _ in promptText = tab.dialog?.defaultText ?? "" }
         .onDisappear { tab.dialog?.resolve(nil); tab.dialog = nil }
+        .confirmationDialog("ログイン互換モード", isPresented: Binding(
+            get: { loginReloadURL != nil },
+            set: { if !$0 { loginReloadURL = nil } }
+        ), titleVisibility: .visible, presenting: loginReloadURL) { target in
+            Button("再読み込み") { tab.toggleLoginCompatibility(for: target) }
+            Button("キャンセル", role: .cancel) {}
+        } message: { target in
+            Text(tab.loginCompatibilityEnabled
+                ? "通常の設定でページを再読み込みします。"
+                : "このタブの\(target.host ?? "現在のサイト")で広告ブロックと動画の拡張機能を停止します。新規ウィンドウが許可されている場合は自動で開けるようになります。再読み込みで入力内容が消える場合があります。")
+        }
         .alert("Webページからのメッセージ", isPresented: Binding(get: { tab.dialog != nil }, set: { if !$0 { finishDialog(nil) } }), presenting: tab.dialog) { dialog in
             if dialog.kind == .prompt { TextField("入力", text: $promptText) }
             Button("OK") { finishDialog(dialog.kind == .prompt ? promptText : "OK") }
@@ -261,6 +273,10 @@ struct TabBrowserView: View {
             menuRow("ホーム画面に追加", systemImage: "plus.app") { showSheet(.homeScreenShortcut(shortcut)) }
         }
         menuRow("ページ内を検索", systemImage: "magnifyingglass") { tab.webView.findInteraction?.presentFindNavigator(showingReplace: false) }.disabled(!tab.hasContent)
+        if tab.canReloadForLogin {
+            menuRow(tab.loginCompatibilityEnabled ? "ログイン互換モードを解除" : "ログイン互換モード",
+                    systemImage: "person.badge.key") { loginReloadURL = tab.url }
+        }
         menuRow("パスワード", systemImage: "key") { showSheet(.passwords(PasswordPageRequest(tab: tab))) }
         menuRow("音声ミキサー", systemImage: "slider.vertical.3") { showSheet(.audioMixer) }
         menuRow("コピーしたリンクをWatch HTMLで解析", systemImage: "play.rectangle.on.rectangle") { store.analyzeCopiedLink() }

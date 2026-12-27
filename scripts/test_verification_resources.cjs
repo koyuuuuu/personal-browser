@@ -44,12 +44,19 @@ assert(!allowed('https://ads.test/script.js?url='+origin+'/turnstile/v0/api.js')
       ${scripts.map(s=>prefix+'\n'+s+'\n}').join('\n')}
     `);
     const excluded=[origin+'/widget','https://shop.test/cdn-cgi/challenge-platform/widget',
-      'https://account.nicovideo.jp/spa/login/index.html'];
-    const urls=[...excluded,origin+'.test/player','https://shop.test/player','https://ch.nicovideo.jp/player'];
+      'https://account.nicovideo.jp/spa/login/index.html','https://dash.cloudflare.com/login',
+      'https://dash.cloudflare.com/','https://shop.test/account/sign-in','https://login.shop.test/',
+      'https://shop.test/oauth2/authorize','https://shop.test/#/login'];
+    const urls=[...excluded,origin+'.test/player','https://shop.test/player','https://ch.nicovideo.jp/player',
+      'https://dash.cloudflare.com.test/player','https://shop.test/player?next=/login',
+      'https://shop.test/author/videos'];
     await page.route('**/*',route=>route.fulfill({contentType:'text/html',
       body:route.request().url()==='https://shop.test/' ?
         urls.map(url=>'<iframe src="'+url+'"></iframe>').join('') : '<p>widget</p>'}));
     await page.goto('https://shop.test/');
+    await page.evaluate(()=>dispatchEvent(new MessageEvent('message',{
+      source:null, data:{kind:'personal-browser-fullscreen-permission-request',token:'detached'}
+    })));
     for (const url of urls) {
       const frame=page.frame({url});
       const state=await frame.evaluate(()=>[before[0]!==Element.prototype.requestFullscreen,
@@ -59,6 +66,19 @@ assert(!allowed('https://ads.test/script.js?url='+origin+'/turnstile/v0/api.js')
     await page.goto('https://account.nicovideo.jp/spa/login/index.html');
     assert.equal(await page.evaluate(()=>before[0]===Element.prototype.requestFullscreen &&
       before[1]===HTMLMediaElement.prototype.pause && mediaReports===0),true);
+    // Ordinary HTML form submission must reach its redirect exactly once.
+    let posts=0;
+    await page.route('https://shop.test/login',route=>route.fulfill({contentType:'text/html',
+      body:'<form method="post" action="/continue"><button>Log in</button></form>'}));
+    await page.route('https://shop.test/continue',route=>{
+      assert.equal(route.request().method(),'POST');
+      posts++;
+      return route.fulfill({status:303,headers:{location:'/player'}});
+    });
+    await page.goto('https://shop.test/login');
+    await page.getByRole('button',{name:'Log in'}).click();
+    await page.waitForURL('https://shop.test/player');
+    assert.equal(posts,1);
     await page.goto('https://ch.nicovideo.jp/player');
     assert.equal(await page.evaluate(()=>before[0]!==Element.prototype.requestFullscreen &&
       before[1]!==HTMLMediaElement.prototype.pause && mediaReports>0),true);

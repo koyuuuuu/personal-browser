@@ -86,6 +86,8 @@ final class QuietFullscreenController: NSObject, WKScriptMessageHandler {
         return frame.allowFullscreen || origin===location.origin || !frame.src || frame.hasAttribute('srcdoc');
       }
       function answerPermission(source, token) {
+        // Navigation can detach a frame before its queued message arrives.
+        if (!source || source.closed) return;
         const allowed=frameAllowed(source);
         if(allowed===null) { if(permissionRequests.length<64)permissionRequests.push({source,token});return; }
         source.postMessage({kind:'personal-browser-fullscreen-permission',token,allowed},'*');
@@ -296,6 +298,7 @@ final class QuietFullscreenController: NSObject, WKScriptMessageHandler {
           }});
         }
       addEventListener('message',event=>{
+        if (!event.source) return;
         if(event.data?.kind==='personal-browser-fullscreen-permission-request') {
           if(typeof event.data.token==='string' && event.data.token.length<=64)answerPermission(event.source,event.data.token);
           return;

@@ -33,11 +33,18 @@ final class JavaScriptDialog: Identifiable {
 // widgets need their own DOM APIs and must not send player messages to the parent.
 @MainActor
 enum PageMediaScript {
-    // Niconico embeds Turnstile in its account SPA, without an interstitial.
+    // Evaluate in each frame before any page-world prototype changes. Check
+    // route components only: a return URL in the query is not a login page.
     static let prefix = #"""
-    if (location.origin !== 'https://challenges.cloudflare.com' &&
-        location.origin !== 'https://account.nicovideo.jp' &&
-        !(location.protocol === 'https:' && location.pathname.startsWith('/cdn-cgi/challenge-platform/'))) {
+    if (!(location.protocol === 'https:' && (
+        location.origin === 'https://challenges.cloudflare.com' ||
+        location.origin === 'https://account.nicovideo.jp' ||
+        location.origin === 'https://dash.cloudflare.com' ||
+        location.pathname.startsWith('/cdn-cgi/challenge-platform/') ||
+        /^(?:login|signin|auth|sso)\./i.test(location.hostname) ||
+        /\/(?:log[-_]?in|sign[-_]?in|oauth2?|authorize|sso|saml|auth|webauthn)(?:[/.]|$)/i.test(location.pathname) ||
+        /^#!?\/(?:log[-_]?in|sign[-_]?in|oauth2?|authorize|sso|saml|auth)(?:[/?]|$)/i.test(location.hash)
+    ))) {
     """#
 
     static func make(_ source: String) -> WKUserScript {
@@ -137,6 +144,7 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
     private var mediaFrames: [String: Bool] = [:]
     private var pipFrames: [String: Bool] = [:]
     private var suspendedPageScripts: [WKUserScript] = []
+    @Published private var compatibilityOrigin: String?
     private var appliedRules: [WKContentRuleList] = []
     private var appliedBlockingID: UUID?
     private var blockingRequest = UUID()
@@ -163,8 +171,8 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
         if configuration.websiteDataStore.isPersistent != !isPrivate {
             configuration.websiteDataStore = isPrivate ? .nonPersistent() : .default()
         }
-        let os = ProcessInfo.processInfo.operatingSystemVersion
-        configuration.applicationNameForUserAgent = "Version/\(os.majorVersion).\(os.minorVersion) Mobile/15E148 Safari/604.1"
+        // Use WebKit's own user agent consistently for documents, subframes
+        // and popup windows. The OS version is not a Safari version.
         configuration.allowsInlineMediaPlayback = true
         // Hard-disable the banner-producing native Element Fullscreen path,
         // including calls from unpatched/new realms. The quiet adapter supplies
@@ -267,17 +275,48 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
         if pageZoom != value.pageZoom { pageZoom = value.pageZoom; liveWebView?.pageZoom = pageZoom }
     }
 
+    // A manual exception belongs to this tab and this exact HTTPS origin.
+    // A different port, subdomain, or external identity provider gets its own policy.
+    private func usesCompatibilityMode(_ target: URL?) -> Bool {
+        guard let target, let compatibilityOrigin else { return false }
+        return ConnectionSecurity.origin(target) == compatibilityOrigin
+    }
+
+    var loginCompatibilityEnabled: Bool { usesCompatibilityMode(url) }
+
+    var canReloadForLogin: Bool {
+        guard let view = liveWebView, let current = view.url, !view.isLoading,
+              current.scheme?.lowercased() == "https", WebURLPolicy.allows(current),
+              let request = lastTopLevelRequest, request.httpMethod == "GET",
+              let requested = request.url, ConnectionSecurity.origin(requested) == ConnectionSecurity.origin(current)
+        else { return false }
+        return canRetryPage
+    }
+
+    func toggleLoginCompatibility(for confirmedURL: URL) {
+        guard canReloadForLogin, let view = liveWebView, let current = view.url,
+              current == confirmedURL else { return }
+        compatibilityOrigin = usesCompatibilityMode(current) ? nil : ConnectionSecurity.origin(current)
+        // The visible history item can originate from a POST even after a
+        // provisional GET was cancelled. Only start a fresh GET here.
+        view.load(URLRequest(url: current, cachePolicy: .reloadIgnoringLocalCacheData))
+    }
+
     private func configureBlocking(for url: URL?, view: WKWebView) async {
-        AppPromotionBlocker.shared.update(view, excluded: preferences.blockingExceptions)
+        let compatible = usesCompatibilityMode(url)
+        var excluded = preferences.blockingExceptions
+        if compatible, let host = url?.host?.lowercased() { excluded.append(host) }
+        AppPromotionBlocker.shared.update(view, excluded: excluded)
         let request = UUID(); blockingRequest = request
-        guard preferences.shouldBlock(url) else {
+        guard !compatible, preferences.shouldBlock(url) else {
             for list in appliedRules { view.configuration.userContentController.remove(list) }
             appliedRules = []; appliedBlockingID = nil; return
         }
         let blocker = ContentBlocking.shared, identity = blocker.configurationID
         guard appliedBlockingID != identity else { return }
         let lists = await blocker.rules()
-        guard blockingRequest == request, liveWebView === view, preferences.shouldBlock(url), blocker.configurationID == identity else { return }
+        guard blockingRequest == request, liveWebView === view, !usesCompatibilityMode(url),
+              preferences.shouldBlock(url), blocker.configurationID == identity else { return }
         guard !lists.isEmpty else { errorMessage = "広告フィルターを準備できませんでした。設定で状態を確認してください。"; return }
         for list in appliedRules { view.configuration.userContentController.remove(list) }
         for list in lists { view.configuration.userContentController.add(list) }
@@ -438,11 +477,19 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
         mayRecoverAutomatically = nil
     }
 
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        guard webView === liveWebView else { return }
+        // Some identity providers open a window only after an asynchronous
+        // response. Permit this only for an explicitly opted-in document.
+        webView.configuration.preferences.javaScriptCanOpenWindowsAutomatically =
+            preferences.allowPopups && usesCompatibilityMode(webView.url)
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         // Re-arm future documents, including history restores without a new
         // response. Adding user scripts does not execute them in this document.
-        if webView === liveWebView, !suspendedPageScripts.isEmpty {
-            configurePageMediaScripts(webView.configuration.userContentController, challenge: false)
+        if webView === liveWebView, !suspendedPageScripts.isEmpty, !usesCompatibilityMode(webView.url) {
+            configurePageMediaScripts(webView.configuration.userContentController, suspended: false)
         }
         pageUnavailable = false
         if let url = webView.url {
@@ -664,8 +711,8 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
         }
     }
 
-    private func configurePageMediaScripts(_ controller: WKUserContentController, challenge: Bool) {
-        if challenge {
+    private func configurePageMediaScripts(_ controller: WKUserContentController, suspended: Bool) {
+        if suspended {
             guard suspendedPageScripts.isEmpty else { return }
             let scripts = controller.userScripts
             suspendedPageScripts = scripts.filter { $0.source.hasPrefix(PageMediaScript.prefix) }
@@ -691,7 +738,16 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
                 let http = navigationResponse.response as? HTTPURLResponse
                 let challenge = http?.url?.scheme?.lowercased() == "https" &&
                     http?.value(forHTTPHeaderField: "cf-mitigated")?.lowercased() == "challenge"
-                configurePageMediaScripts(webView.configuration.userContentController, challenge: challenge)
+                let compatible = usesCompatibilityMode(navigationResponse.response.url)
+                configurePageMediaScripts(webView.configuration.userContentController, suspended: challenge || compatible)
+                if compatibilityOrigin != nil {
+                    // A server redirect can change origin after the initial policy decision.
+                    Task { @MainActor in
+                        await self.configureBlocking(for: navigationResponse.response.url, view: webView)
+                        decisionHandler(.allow)
+                    }
+                    return
+                }
             }
             decisionHandler(.allow)
         } else {
@@ -703,7 +759,20 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
 
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        guard navigationAction.targetFrame == nil, preferences.allowPopups else { return nil }
+        guard navigationAction.targetFrame == nil else { return nil }
+        guard preferences.allowPopups else {
+            errorMessage = "新しいウィンドウをブロックしました。設定で「新しいウィンドウを開くリンクを許可」をオンにできます。"
+            return nil
+        }
+        if webView.configuration.preferences.javaScriptCanOpenWindowsAutomatically {
+            guard navigationAction.sourceFrame.isMainFrame, mayRecoverAutomatically?() == true,
+                  usesCompatibilityMode(webView.url) else { return nil }
+            // The popup starts with WebKit's normal gesture requirement.
+            if let separate = configuration.preferences.copy() as? WKPreferences {
+                separate.javaScriptCanOpenWindowsAutomatically = false
+                configuration.preferences = separate
+            }
+        }
         // Use WebKit's supplied configuration so window.opener/authentication state is retained.
         return onPopup?(configuration, isPrivate)
     }

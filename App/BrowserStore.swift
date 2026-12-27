@@ -291,7 +291,15 @@ final class BrowserStore: ObservableObject {
         }
         tabs.remove(at: index)
         if selectedID == tab.id {
-            selectedID = tabs.isEmpty ? nil : tabs[min(index, tabs.count - 1)].id
+            // Authentication popups may close while unrelated tabs sit to
+            // their right. Return to the live document awaiting the callback.
+            if let opener = tab.openerTabID, tabs.contains(where: { $0.id == opener }) {
+                selectedID = opener
+                activationOrder.removeAll { $0 == opener }
+                activationOrder.append(opener)
+            } else {
+                selectedID = tabs.isEmpty ? nil : tabs[min(index, tabs.count - 1)].id
+            }
         }
         tabSelections.retain(openIDs: Set(tabs.map(\.id)))
         if let selectedID { tabSelections.visit(selectedID) }
