@@ -12,6 +12,16 @@
       "iconURL": "https://raw.githubusercontent.com/koyuuuuu/personal-browser-distribution/main/icon.png",
       "versions": [
         {
+          "version": "0.18.1",
+          "buildVersion": "126",
+          "date": "2026-12-27T12:57:00.691823+00:00",
+          "localizedDescription": "Cloudflare管理画面などでログイン処理に干渉し得る動画用の処理を抑え、認証用タブを閉じた際に元のタブへ戻るよう修正しました。メニューからサイトごとにログイン互換モードで再読み込みできます。",
+          "downloadURL": "https://github.com/koyuuuuu/personal-browser-distribution/releases/download/v0.18.1-build.126/PersonalBrowser.ipa",
+          "size": 5910116,
+          "minOSVersion": "17.0",
+          "sha256": "d4df1c2c571f03681a1fccd6dde07840e36bbf8e659ffa954da34d9c76f1a690"
+        },
+        {
           "version": "0.18.0",
           "buildVersion": "124",
           "date": "2026-12-26T19:07:26.628561+00:00",
