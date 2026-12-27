@@ -1,0 +1,40 @@
+{
+  "date_utc": "2026-12-27",
+  "version": "0.18.1",
+  "build": "126",
+  "source_commit": "f22f8d899994d03bd6a63b785f2361c23061a777",
+  "tag": "v0.18.1-build.126",
+  "ci_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/52110331565",
+  "delivery_status": "published",
+  "implementation": "Use the WebKit user agent, skip page-world media overrides on sign-in routes, handle detached frame messages, restore tab openers, and offer explicitly scoped compatibility reloads.",
+  "verification": {
+    "previous_attempt": "Run 52109140619 stopped before distribution due to a Swift type-check timeout. The browser view was split for build 126.",
+    "normal_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/52110314102",
+    "normal_run_conclusion": "cancelled",
+    "python_tooling": 63,
+    "project_check": "passed",
+    "chromium_fixtures": "Verification resource scope, page and iframe isolation, fullscreen and playback policy checks passed. Native presentation APIs were mocked.",
+    "native_release_build": "passed",
+    "public_delivery_and_local_ipa_match": true,
+    "device_verification_pending": [
+      "iPhone Cloudflare sign-in, popup return and compatibility reload. Actual account authentication was not performed."
+    ]
+  },
+  "public_release": "https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.18.1-build.126",
+  "ipa": {
+    "file": "PersonalBrowser.ipa",
+    "sha256": "d4df1c2c571f03681a1fccd6dde07840e36bbf8e659ffa954da34d9c76f1a690",
+    "bundle_id": "local.personalbrowser.app",
+    "version": "0.18.1",
+    "build": "126",
+    "minimum_ios": "17.0",
+    "target_ios": "18.4.1",
+    "architecture": "arm64",
+    "platform": "iOS device",
+    "embedded_profile": false,
+    "signature_resources": false,
+    "installation_verified": false,
+    "size": 5910116,
+    "data_schema": 1
+  }
+}

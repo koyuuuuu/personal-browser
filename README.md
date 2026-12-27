@@ -2,7 +2,11 @@
 
 iPhone 12 / iOS 18.4.1向けの個人用ブラウザ。SwiftUIとWKWebViewで新規実装し、Windowsで編集、クラウドmacOSでビルド、SideStoreで実機へ導入・再署名する。
 
-**最新配信版は0.18.0 build 124。下端タップでツールバーを再表示し、ダウンロードした画像や動画を写真アプリへ保存できます。** [リリース](https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.18.0-build.124)、[配信記録](docs/validation-0.18.0-2026-12-26.json)。本体ソースは[koyuuuuu/personal-browser](https://github.com/koyuuuuu/personal-browser)で公開し、標準の公開リポジトリ用Actionsランナーを利用する。
+**最新配信版は0.18.1 build 126。認証用タブからの復帰とログイン画面の互換性を改善。** [リリース](https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.18.1-build.126)、[配信記録](docs/validation-0.18.1-2026-12-27.json)。本体ソースは[koyuuuuu/personal-browser](https://github.com/koyuuuuu/personal-browser)で公開し、標準の公開リポジトリ用Actionsランナーを利用する。
+
+ログインボタンを押しても進まない場合は、ログイン画面で入力前に「…」→「ログイン互換モード」→「再読み込み」を選んでください。読み込み済みのHTTPSページで、GETで開き直せる場合に表示されます。入力中の内容は消えることがあります。
+
+このタブで同じサイト（同一オリジン）を表示する間、広告ブロックと動画の拡張機能を停止します。設定で新しいウィンドウを許可している場合、そのページから自動で開けるようになります。ログイン後は同じメニューから解除するか、タブを閉じてください。
 
 [v0.1.0の保存済みリリース](https://github.com/koyuuuuu/personal-browser/releases/tag/v0.1.0)から、初期版のビルド元とIPA保管先を参照できる。初期IPAは`ipa-archive`ブランチ、新版はGitHub Releasesに保存し、Actionsの1日保持期限が過ぎても取得できる。arm64実機用、最低iOS 17.0。SideStoreで個人用に署名して導入する。現在は本体リポジトリ全体が公開されている。
 
