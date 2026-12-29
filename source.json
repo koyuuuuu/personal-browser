@@ -12,6 +12,16 @@
       "iconURL": "https://raw.githubusercontent.com/koyuuuuu/personal-browser-distribution/main/icon.png",
       "versions": [
         {
+          "version": "0.18.2",
+          "buildVersion": "127",
+          "date": "2026-12-29T10:49:54.867204+00:00",
+          "localizedDescription": "ニコニコチャンネル＋で生放送・動画が非対応ブラウザと判定される問題に対処しました。対象サイトだけ旧版相当のブラウザ識別情報を使用し、他サイトのログイン対策は維持します。",
+          "downloadURL": "https://github.com/koyuuuuu/personal-browser-distribution/releases/download/v0.18.2-build.127/PersonalBrowser.ipa",
+          "size": 5911496,
+          "minOSVersion": "17.0",
+          "sha256": "5f0f36bcae2ad9a7402cb59ab1a30396c0f1bb1e6ee6b649a3f09490198e45d3"
+        },
+        {
           "version": "0.18.1",
           "buildVersion": "126",
           "date": "2026-12-27T12:57:00.691823+00:00",

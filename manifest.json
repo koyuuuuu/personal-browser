@@ -2,6 +2,38 @@
   "releases": [
     {
       "file": "PersonalBrowser.ipa",
+      "sha256": "5f0f36bcae2ad9a7402cb59ab1a30396c0f1bb1e6ee6b649a3f09490198e45d3",
+      "bundle_id": "local.personalbrowser.app",
+      "version": "0.18.2",
+      "build": "127",
+      "minimum_ios": "17.0",
+      "target_ios": "18.4.1",
+      "architecture": "arm64",
+      "platform": "iOS device",
+      "embedded_profile": false,
+      "signature_resources": false,
+      "installation_verified": false,
+      "source_commit": "ab083a59d0f2704dddd00757f10768d762b0a21e",
+      "data_schema": 1,
+      "size": 5911496,
+      "date": "2026-12-29T10:49:54.867204+00:00",
+      "description": "ニコニコチャンネル＋で生放送・動画が非対応ブラウザと判定される問題に対処しました。対象サイトだけ旧版相当のブラウザ識別情報を使用し、他サイトのログイン対策は維持します。",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "閲覧中のWebサイトでカメラを使用するために必要です。",
+          "NSFaceIDUsageDescription": "このブラウザのパスワード保管庫を安全に開くために使用します。",
+          "NSLocalNetworkUsageDescription": "自宅のネットワークにある自作アプリや動画サーバーへ接続するために使用します。",
+          "NSMicrophoneUsageDescription": "閲覧中のWebサイトでマイクを使用するために必要です。",
+          "NSMotionUsageDescription": "動画を全画面で表示する際に、端末の傾きに合わせて画面の向きを調整します。",
+          "NSPhotoLibraryAddUsageDescription": "Webページやダウンロード一覧で選んだ画像や動画を写真アプリに保存します。",
+          "NSPhotoLibraryUsageDescription": "Webページから選んだ画像を写真に保存するために使用します。"
+        }
+      },
+      "tag": "v0.18.2-build.127"
+    },
+    {
+      "file": "PersonalBrowser.ipa",
       "sha256": "d4df1c2c571f03681a1fccd6dde07840e36bbf8e659ffa954da34d9c76f1a690",
       "bundle_id": "local.personalbrowser.app",
       "version": "0.18.1",
