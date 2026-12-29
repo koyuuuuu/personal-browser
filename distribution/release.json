@@ -1,10 +1,10 @@
 {
-  "version": "0.18.1",
+  "version": "0.18.2",
   "bundle_id": "local.personalbrowser.app",
   "data_schema": 1,
   "public_repository": "koyuuuuu/personal-browser-distribution",
   "name": "Personal Browser",
   "developer_name": "Personal Browser",
   "description": "自分専用のブラウザ。タブ、履歴、ブックマーク、プライベート閲覧、UIカスタマイズに対応。",
-  "release_notes": "Cloudflare管理画面などでログイン処理に干渉し得る動画用の処理を抑え、認証用タブを閉じた際に元のタブへ戻るよう修正しました。メニューからサイトごとにログイン互換モードで再読み込みできます。"
+  "release_notes": "ニコニコチャンネル＋で生放送・動画が非対応ブラウザと判定される問題に対処しました。対象サイトだけ旧版相当のブラウザ識別情報を使用し、他サイトのログイン対策は維持します。"
 }

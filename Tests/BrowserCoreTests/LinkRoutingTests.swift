@@ -36,6 +36,22 @@ final class LinkRoutingTests: XCTestCase {
         XCTAssertEqual(SearchAddress.display(URL(string: "https://www.bing.com/search?q=two+words")!), "two words")
         XCTAssertEqual(SearchAddress.display(URL(string: "https://duckduckgo.com/?q=hello")!), "hello")
     }
+    func testPlayerUserAgentIsScopedToChannelOrigin() throws {
+        let os = OperatingSystemVersion(majorVersion: 18, minorVersion: 4, patchVersion: 1)
+        let expected = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_4_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Mobile/15E148 Safari/604.1"
+        for path in ["/", "/channel", "/channel/live/example", "/channel/video/example"] {
+            let url = try XCTUnwrap(URL(string: "https://NicoChannel.jp:443" + path))
+            XCTAssertEqual(BrowserNavigationPolicy.playerUserAgent(for: url, os: os), expected)
+        }
+        for target in ["http://nicochannel.jp/", "https://nicochannel.jp:444/",
+                       "https://nicochannel.jp.example/", "https://other.nicochannel.jp/",
+                       "https://dash.cloudflare.com/login", "https://account.nicovideo.jp/?next=https://nicochannel.jp/"] {
+            let url = try XCTUnwrap(URL(string: target))
+            XCTAssertNil(BrowserNavigationPolicy.playerUserAgent(for: url, os: os), target)
+        }
+        XCTAssertNil(BrowserNavigationPolicy.playerUserAgent(for: nil, os: os))
+    }
+
     func testRecoveryNeverReplaysFormsOrTreatsUnrelatedErrorsAsInterruptions() {
         XCTAssertTrue(BrowserNavigationPolicy.canReplay(method: "GET", hasBody: false))
         XCTAssertFalse(BrowserNavigationPolicy.canReplay(method: "POST", hasBody: false))

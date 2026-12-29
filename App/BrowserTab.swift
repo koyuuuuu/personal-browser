@@ -171,8 +171,6 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
         if configuration.websiteDataStore.isPersistent != !isPrivate {
             configuration.websiteDataStore = isPrivate ? .nonPersistent() : .default()
         }
-        // Use WebKit's own user agent consistently for documents, subframes
-        // and popup windows. The OS version is not a Safari version.
         configuration.allowsInlineMediaPlayback = true
         // Hard-disable the banner-producing native Element Fullscreen path,
         // including calls from unpatched/new realms. The quiet adapter supplies
@@ -242,6 +240,7 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
                 guard let self, let view else { return }
                 await self.configureBlocking(for: target, view: view)
                 guard self.liveWebView === view else { return }
+                self.configureUserAgent(for: target, view: view)
                 view.load(URLRequest(url: target))
             }
         }
@@ -338,6 +337,7 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
                 guard let self, let view else { return }
                 await self.configureBlocking(for: url, view: view)
                 guard self.liveWebView === view else { return }
+                self.configureUserAgent(for: url, view: view)
                 view.load(URLRequest(url: url))
             }
         } else { pendingRequest = url }
@@ -477,8 +477,17 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
         mayRecoverAutomatically = nil
     }
 
+    // Set the WebView's UA, not just a URLRequest header: the player uses
+    // JavaScript and subsequent session requests. Never switch for subframes.
+    private func configureUserAgent(for target: URL?, view: WKWebView) {
+        guard view === liveWebView else { return }
+        let agent = BrowserNavigationPolicy.playerUserAgent(for: target, os: ProcessInfo.processInfo.operatingSystemVersion)
+        if view.customUserAgent != agent { view.customUserAgent = agent }
+    }
+
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         guard webView === liveWebView else { return }
+        configureUserAgent(for: webView.url, view: webView)
         // Some identity providers open a window only after an asynchronous
         // response. Permit this only for an explicitly opted-in document.
         webView.configuration.preferences.javaScriptCanOpenWindowsAutomatically =
@@ -512,6 +521,7 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        if !webView.isLoading { configureUserAgent(for: webView.url, view: webView) }
         show(error)
     }
 
@@ -673,6 +683,7 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
             else if navigationAction.targetFrame?.isMainFrame == true {
                 Task { @MainActor in
                     await self.configureBlocking(for: url, view: webView)
+                    self.configureUserAgent(for: url, view: webView)
                     decisionHandler(.allow)
                 }
             } else { decisionHandler(.allow) }
@@ -732,9 +743,9 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
                  decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
         if navigationResponse.canShowMIMEType {
             if navigationResponse.isForMainFrame, webView === liveWebView {
-                // An interstitial can have exactly the same URL as the normal page.
-                // Choose scripts before allowing the document, without replaying
-                // the request or changing its cookies, user agent or data store.
+                // A server redirect may land on a different site. Set the final
+                // document policy before its scripts start, without replaying it.
+                configureUserAgent(for: navigationResponse.response.url, view: webView)
                 let http = navigationResponse.response as? HTTPURLResponse
                 let challenge = http?.url?.scheme?.lowercased() == "https" &&
                     http?.value(forHTTPHeaderField: "cf-mitigated")?.lowercased() == "challenge"
@@ -751,6 +762,7 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
             }
             decisionHandler(.allow)
         } else {
+            if navigationResponse.isForMainFrame { configureUserAgent(for: webView.url, view: webView) }
             pendingRecoveryRequest = nil
             lastNavigationWasDownload = true
             decisionHandler(.download)
