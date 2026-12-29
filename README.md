@@ -2,7 +2,7 @@
 
 iPhone 12 / iOS 18.4.1向けの個人用ブラウザ。SwiftUIとWKWebViewで新規実装し、Windowsで編集、クラウドmacOSでビルド、SideStoreで実機へ導入・再署名する。
 
-**最新配信版は0.18.1 build 126。認証用タブからの復帰とログイン画面の互換性を改善。** [リリース](https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.18.1-build.126)、[配信記録](docs/validation-0.18.1-2026-12-27.json)。本体ソースは[koyuuuuu/personal-browser](https://github.com/koyuuuuu/personal-browser)で公開し、標準の公開リポジトリ用Actionsランナーを利用する。
+**最新配信版は0.18.2 build 127。ニコニコチャンネル＋で生放送や動画が非対応と判定される問題に対処。** [リリース](https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.18.2-build.127)、[配信記録](docs/validation-0.18.2-2026-12-29.json)。本体ソースは[koyuuuuu/personal-browser](https://github.com/koyuuuuu/personal-browser)で公開し、標準の公開リポジトリ用Actionsランナーを利用する。
 
 ログインボタンを押しても進まない場合は、ログイン画面で入力前に「…」→「ログイン互換モード」→「再読み込み」を選んでください。読み込み済みのHTTPSページで、GETで開き直せる場合に表示されます。入力中の内容は消えることがあります。
 

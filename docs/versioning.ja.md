@@ -1,6 +1,6 @@
 # バージョン管理と旧版へ戻す手順
 
-現在は本人の指示で公開した`koyuuuuu/personal-browser`で管理する。最新配信は0.18.1 build126。[配信記録](validation-0.18.1-2026-12-27.json)。Cloudflareのログインは実機確認待ちです。
+現在は本人の指示で公開した`koyuuuuu/personal-browser`で管理する。最新配信は0.18.2 build127。[配信記録](validation-0.18.2-2026-12-29.json)。ニコニコチャンネル＋の実際の再生は実機確認待ちです。
 
 ## 保存するもの
 

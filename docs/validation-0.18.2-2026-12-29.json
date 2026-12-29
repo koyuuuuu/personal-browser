@@ -1,0 +1,40 @@
+{
+  "date_utc": "2026-12-29",
+  "version": "0.18.2",
+  "build": "127",
+  "source_commit": "ab083a59d0f2704dddd00757f10768d762b0a21e",
+  "tag": "v0.18.2-build.127",
+  "ci_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/52503530151",
+  "delivery_status": "published",
+  "implementation": "Restore legacy iPhone Safari user agent tokens for HTTPS nicochannel.jp top-level pages including SPA routes, with the default WebKit user agent on other sites.",
+  "verification": {
+    "navigation_policy": "LinkRoutingTests.testPlayerUserAgentIsScopedToChannelOrigin passed.",
+    "normal_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/52503507762",
+    "normal_run_conclusion": "cancelled",
+    "python_tooling": 63,
+    "project_check": "passed",
+    "chromium_fixtures": "Verification resource scope, page and iframe isolation, and mock login POST and redirect passed.",
+    "native_release_build": "passed",
+    "public_delivery_and_local_ipa_match": true,
+    "device_verification_pending": [
+      "Nicochannel live playback and archive playback on iPhone. The service reported by the user was not tested with a signed-in session."
+    ]
+  },
+  "public_release": "https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.18.2-build.127",
+  "ipa": {
+    "file": "PersonalBrowser.ipa",
+    "sha256": "5f0f36bcae2ad9a7402cb59ab1a30396c0f1bb1e6ee6b649a3f09490198e45d3",
+    "bundle_id": "local.personalbrowser.app",
+    "version": "0.18.2",
+    "build": "127",
+    "minimum_ios": "17.0",
+    "target_ios": "18.4.1",
+    "architecture": "arm64",
+    "platform": "iOS device",
+    "embedded_profile": false,
+    "signature_resources": false,
+    "installation_verified": false,
+    "size": 5911496,
+    "data_schema": 1
+  }
+}
