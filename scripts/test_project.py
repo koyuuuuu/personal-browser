@@ -28,6 +28,18 @@ class ProjectTests(unittest.TestCase):
         self.assertTrue(info["NSAppTransportSecurity"]["NSAllowsArbitraryLoadsInWebContent"])
         self.assertNotIn("NSAllowsArbitraryLoads", info["NSAppTransportSecurity"])
 
+    def test_universal_window_support_preserves_phone_orientations(self):
+        project = next(content for path, content in generate().items() if path.name == "project.pbxproj")
+        self.assertEqual(project.count('"TARGETED_DEVICE_FAMILY" = "1,2";'), 4)
+        info = plistlib.loads((ROOT / "App/Info.plist").read_bytes())
+        phone = ["UIInterfaceOrientationPortrait", "UIInterfaceOrientationLandscapeLeft",
+                 "UIInterfaceOrientationLandscapeRight"]
+        self.assertEqual(info["UISupportedInterfaceOrientations"], phone)
+        self.assertCountEqual(info["UISupportedInterfaceOrientations~ipad"],
+                              phone + ["UIInterfaceOrientationPortraitUpsideDown"])
+        self.assertFalse(info.get("UIRequiresFullScreen", False))
+        self.assertIn("UILaunchScreen", info)
+
     def test_available_iphone_is_selected_without_hardcoded_model(self):
         data = {"devices": {"com.apple.CoreSimulator.SimRuntime.iOS-18-4": [
             {"name": "iPhone 12", "isAvailable": False, "udid": "old"},

@@ -14,7 +14,8 @@ final class VideoOrientationController: ObservableObject {
     static let shared = VideoOrientationController()
     @Published private(set) var enabled = UserDefaults.standard.bool(forKey: "browser.videoOrientation.v1")
     @Published private(set) var message: String?
-    private(set) var mask: UIInterfaceOrientationMask = .allButUpsideDown
+    private static let browsingMask: UIInterfaceOrientationMask = UIDevice.current.userInterfaceIdiom == .pad ? .all : .allButUpsideDown
+    private(set) var mask = VideoOrientationController.browsingMask
     private let motion = CMMotionManager()
     private var entries: [ObjectIdentifier: Entry] = [:]
     private var selectedID: UUID?
@@ -212,7 +213,7 @@ final class VideoOrientationController: ObservableObject {
                 guard let self, self.orientationGeneration == generation else { return }
                 self.message = "この動画またはiOSが画面方向の変更を許可しませんでした。通常の全画面ボタンもお試しください。"
                 self.requestPolicy.reject(); self.geometryPending = false
-                self.mask = .allButUpsideDown; self.updateControllers(scene)
+                self.mask = Self.browsingMask; self.updateControllers(scene)
                 #if DEBUG
                 self.fixtureError = "\((error as NSError).domain):\((error as NSError).code)"
                 #endif
@@ -239,11 +240,16 @@ final class VideoOrientationController: ObservableObject {
     private func restore(requestGeometry: Bool = true) {
         orientationGeneration += 1
         geometryPending = false; requestPolicy.reset()
-        mask = .allButUpsideDown
+        mask = Self.browsingMask
         if let scene = orientedScene {
             updateControllers(scene)
             if foreground, requestGeometry, let original {
-                let target: UIInterfaceOrientationMask = original == .landscapeLeft ? .landscapeLeft : original == .landscapeRight ? .landscapeRight : .portrait
+                let target: UIInterfaceOrientationMask = switch original {
+                case .landscapeLeft: .landscapeLeft
+                case .landscapeRight: .landscapeRight
+                case .portraitUpsideDown where Self.browsingMask.contains(.portraitUpsideDown): .portraitUpsideDown
+                default: .portrait
+                }
                 scene.requestGeometryUpdate(.iOS(interfaceOrientations: target)) { _ in }
             }
         }

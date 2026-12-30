@@ -80,13 +80,14 @@ public enum SearchAddress {
 public enum BrowserNavigationPolicy {
     // The channel, live and archive screens share a single document. The player
     // opens its session from that document, sometimes without a new navigation.
-    public static func playerUserAgent(for url: URL?, os: OperatingSystemVersion) -> String? {
+    public static func playerUserAgent(for url: URL?, os: OperatingSystemVersion, isPad: Bool) -> String? {
         guard let url, url.scheme?.lowercased() == "https",
               url.host?.lowercased() == "nicochannel.jp", (url.port ?? 443) == 443 else { return nil }
-        // Preserve the iPhone Safari tokens used through 0.18.0 on this site only.
+        // Keep the Safari tokens for playback without requesting the phone layout on iPad.
+        let device = isPad ? "iPad; CPU OS" : "iPhone; CPU iPhone OS"
         let version = "\(os.majorVersion).\(os.minorVersion)"
         let cpu = "\(os.majorVersion)_\(os.minorVersion)" + (os.patchVersion > 0 ? "_\(os.patchVersion)" : "")
-        return "Mozilla/5.0 (iPhone; CPU iPhone OS \(cpu) like Mac OS X) AppleWebKit/605.1.15 " +
+        return "Mozilla/5.0 (\(device) \(cpu) like Mac OS X) AppleWebKit/605.1.15 " +
             "(KHTML, like Gecko) Version/\(version) Mobile/15E148 Safari/604.1"
     }
 

@@ -82,7 +82,7 @@ def generate():
         "PRODUCT_BUNDLE_IDENTIFIER": "$(BROWSER_BUNDLE_ID)", "PRODUCT_NAME": "$(TARGET_NAME)",
         "INFOPLIST_FILE": "App/Info.plist", "GENERATE_INFOPLIST_FILE": "NO",
         "CURRENT_PROJECT_VERSION": "1", "MARKETING_VERSION": release["version"], "CODE_SIGN_STYLE": "Automatic",
-        "TARGETED_DEVICE_FAMILY": "1", "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
+        "TARGETED_DEVICE_FAMILY": "1,2", "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
         "SUPPORTS_MACCATALYST": "NO", "SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD": "NO",
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES": "YES",
@@ -92,7 +92,7 @@ def generate():
     ui_configs = configurations("ui", {
         "PRODUCT_BUNDLE_IDENTIFIER": "$(BROWSER_BUNDLE_ID).uitests", "PRODUCT_NAME": "$(TARGET_NAME)",
         "GENERATE_INFOPLIST_FILE": "YES", "TEST_TARGET_NAME": "PersonalBrowser",
-        "CODE_SIGN_STYLE": "Automatic", "TARGETED_DEVICE_FAMILY": "1", "SUPPORTED_PLATFORMS": "iphonesimulator",
+        "CODE_SIGN_STYLE": "Automatic", "TARGETED_DEVICE_FAMILY": "1,2", "SUPPORTED_PLATFORMS": "iphonesimulator",
         "LD_RUNPATH_SEARCH_PATHS": ["$(inherited)", "/usr/lib/swift", "@executable_path/Frameworks", "@loader_path/Frameworks"]
     })
 

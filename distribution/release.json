@@ -1,10 +1,10 @@
 {
-  "version": "0.18.2",
+  "version": "0.19.0",
   "bundle_id": "local.personalbrowser.app",
   "data_schema": 1,
   "public_repository": "koyuuuuu/personal-browser-distribution",
   "name": "Personal Browser",
   "developer_name": "Personal Browser",
   "description": "自分専用のブラウザ。タブ、履歴、ブックマーク、プライベート閲覧、UIカスタマイズに対応。",
-  "release_notes": "ニコニコチャンネル＋で生放送・動画が非対応ブラウザと判定される問題に対処しました。対象サイトだけ旧版相当のブラウザ識別情報を使用し、他サイトのログイン対策は維持します。"
+  "release_notes": "同じアプリでiPadに対応しました。iPadではウィンドウの広さに合わせて表示し、縦横4方向に対応します。iPhoneの表示と操作は従来どおりです。"
 }

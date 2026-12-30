@@ -39,17 +39,20 @@ final class LinkRoutingTests: XCTestCase {
     func testPlayerUserAgentIsScopedToChannelOrigin() throws {
         let os = OperatingSystemVersion(majorVersion: 18, minorVersion: 4, patchVersion: 1)
         let expected = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_4_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Mobile/15E148 Safari/604.1"
+        let tablet = expected.replacingOccurrences(of: "iPhone; CPU iPhone OS", with: "iPad; CPU OS")
         for path in ["/", "/channel", "/channel/live/example", "/channel/video/example"] {
             let url = try XCTUnwrap(URL(string: "https://NicoChannel.jp:443" + path))
-            XCTAssertEqual(BrowserNavigationPolicy.playerUserAgent(for: url, os: os), expected)
+            XCTAssertEqual(BrowserNavigationPolicy.playerUserAgent(for: url, os: os, isPad: false), expected)
+            XCTAssertEqual(BrowserNavigationPolicy.playerUserAgent(for: url, os: os, isPad: true), tablet)
         }
         for target in ["http://nicochannel.jp/", "https://nicochannel.jp:444/",
                        "https://nicochannel.jp.example/", "https://other.nicochannel.jp/",
                        "https://dash.cloudflare.com/login", "https://account.nicovideo.jp/?next=https://nicochannel.jp/"] {
             let url = try XCTUnwrap(URL(string: target))
-            XCTAssertNil(BrowserNavigationPolicy.playerUserAgent(for: url, os: os), target)
+            XCTAssertNil(BrowserNavigationPolicy.playerUserAgent(for: url, os: os, isPad: false), target)
+            XCTAssertNil(BrowserNavigationPolicy.playerUserAgent(for: url, os: os, isPad: true), target)
         }
-        XCTAssertNil(BrowserNavigationPolicy.playerUserAgent(for: nil, os: os))
+        XCTAssertNil(BrowserNavigationPolicy.playerUserAgent(for: nil, os: os, isPad: false))
     }
 
     func testRecoveryNeverReplaysFormsOrTreatsUnrelatedErrorsAsInterruptions() {

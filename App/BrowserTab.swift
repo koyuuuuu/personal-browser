@@ -481,7 +481,8 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
     // JavaScript and subsequent session requests. Never switch for subframes.
     private func configureUserAgent(for target: URL?, view: WKWebView) {
         guard view === liveWebView else { return }
-        let agent = BrowserNavigationPolicy.playerUserAgent(for: target, os: ProcessInfo.processInfo.operatingSystemVersion)
+        let agent = BrowserNavigationPolicy.playerUserAgent(for: target, os: ProcessInfo.processInfo.operatingSystemVersion,
+                                                            isPad: UIDevice.current.userInterfaceIdiom == .pad)
         if view.customUserAgent != agent { view.customUserAgent = agent }
     }
 
