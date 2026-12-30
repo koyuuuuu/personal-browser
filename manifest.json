@@ -2,6 +2,38 @@
   "releases": [
     {
       "file": "PersonalBrowser.ipa",
+      "sha256": "69298527e7a1c034275626b3927a0c144ed3e24b54f85190940208759796119e",
+      "bundle_id": "local.personalbrowser.app",
+      "version": "0.19.0",
+      "build": "128",
+      "minimum_ios": "17.0",
+      "target_ios": "18.4.1",
+      "architecture": "arm64",
+      "platform": "iOS device",
+      "embedded_profile": false,
+      "signature_resources": false,
+      "installation_verified": false,
+      "source_commit": "d58fc328f93b5e38c9dd26e9c9833d431f4073cd",
+      "data_schema": 1,
+      "size": 5969636,
+      "date": "2026-12-30T10:15:46.152488+00:00",
+      "description": "同じアプリでiPadに対応しました。iPadではウィンドウの広さに合わせて表示し、縦横4方向に対応します。iPhoneの表示と操作は従来どおりです。",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "閲覧中のWebサイトでカメラを使用するために必要です。",
+          "NSFaceIDUsageDescription": "このブラウザのパスワード保管庫を安全に開くために使用します。",
+          "NSLocalNetworkUsageDescription": "自宅のネットワークにある自作アプリや動画サーバーへ接続するために使用します。",
+          "NSMicrophoneUsageDescription": "閲覧中のWebサイトでマイクを使用するために必要です。",
+          "NSMotionUsageDescription": "動画を全画面で表示する際に、端末の傾きに合わせて画面の向きを調整します。",
+          "NSPhotoLibraryAddUsageDescription": "Webページやダウンロード一覧で選んだ画像や動画を写真アプリに保存します。",
+          "NSPhotoLibraryUsageDescription": "Webページから選んだ画像を写真に保存するために使用します。"
+        }
+      },
+      "tag": "v0.19.0-build.128"
+    },
+    {
+      "file": "PersonalBrowser.ipa",
       "sha256": "5f0f36bcae2ad9a7402cb59ab1a30396c0f1bb1e6ee6b649a3f09490198e45d3",
       "bundle_id": "local.personalbrowser.app",
       "version": "0.18.2",
