@@ -1,0 +1,48 @@
+{
+  "date_utc": "2026-12-30",
+  "version": "0.19.0",
+  "build": "128",
+  "source_commit": "d58fc328f93b5e38c9dd26e9c9833d431f4073cd",
+  "tag": "v0.19.0-build.128",
+  "ci_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/52727759652",
+  "delivery_status": "published",
+  "implementation": "Universal iPhone and iPad build. Support four orientations on iPad and identify the tablet on Nicochannel. Preserve phone orientation settings, layout and player identification.",
+  "verification": {
+    "navigation_policy": "LinkRoutingTests.testPlayerUserAgentIsScopedToChannelOrigin passed.",
+    "normal_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/52727738432",
+    "normal_run_conclusion": "cancelled",
+    "python_tooling": 64,
+    "project_check": "passed",
+    "device_families": [
+      1,
+      2
+    ],
+    "orientation_count": {
+      "iPhone": 3,
+      "iPad": 4
+    },
+    "compared_against_build_127": "Unchanged app identifier, minimum OS, phone orientations, URL schemes, phone icons, update URL and background modes.",
+    "native_release_build": "passed",
+    "public_delivery_and_local_ipa_match": true,
+    "device_verification_pending": [
+      "SideStore update and native window sizing on iPadOS, rotation and iPhone behavior on physical devices."
+    ]
+  },
+  "public_release": "https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.19.0-build.128",
+  "ipa": {
+    "file": "PersonalBrowser.ipa",
+    "sha256": "69298527e7a1c034275626b3927a0c144ed3e24b54f85190940208759796119e",
+    "bundle_id": "local.personalbrowser.app",
+    "version": "0.19.0",
+    "build": "128",
+    "minimum_ios": "17.0",
+    "target_ios": "18.4.1",
+    "architecture": "arm64",
+    "platform": "iOS device",
+    "embedded_profile": false,
+    "signature_resources": false,
+    "installation_verified": false,
+    "size": 5969636,
+    "data_schema": 1
+  }
+}
