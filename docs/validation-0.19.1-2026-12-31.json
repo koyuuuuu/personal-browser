@@ -1,0 +1,43 @@
+{
+  "date_utc": "2026-12-31",
+  "version": "0.19.1",
+  "build": "129",
+  "source_commit": "9ed1f74867f9e8f0dc0c1206789db70482fe72a7",
+  "tag": "v0.19.1-build.129",
+  "ci_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/52914507421",
+  "delivery_status": "published",
+  "implementation": "Identify as Safari on AuDee membership pages, add bounded unsupported-browser warning detection with a single retry on safe pages, and add per-site browser identity overrides in Settings.",
+  "verification": {
+    "navigation_policy": "LinkRoutingTests passed (9 tests, including testBrowserIdentityModesAndRetryBoundaries and testPlayerUserAgentIsScopedToChannelOrigin).",
+    "normal_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/52914489112",
+    "normal_run_conclusion": "cancelled",
+    "python_tooling": 64,
+    "project_check": "passed",
+    "device_families": [
+      1,
+      2
+    ],
+    "native_release_build": "passed",
+    "public_delivery_and_local_ipa_match": true,
+    "device_verification_pending": [
+      "AuDee membership playback, automatic unsupported-browser detection/retry, and per-site browser identity overrides on physical iPhone and iPad devices."
+    ]
+  },
+  "public_release": "https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.19.1-build.129",
+  "ipa": {
+    "file": "PersonalBrowser.ipa",
+    "sha256": "a3fdb236bd58a11c46e6c64ac1717c71eba0ad7034b360fda0d194d3b3963882",
+    "bundle_id": "local.personalbrowser.app",
+    "version": "0.19.1",
+    "build": "129",
+    "minimum_ios": "17.0",
+    "target_ios": "18.4.1",
+    "architecture": "arm64",
+    "platform": "iOS device",
+    "embedded_profile": false,
+    "signature_resources": false,
+    "installation_verified": false,
+    "size": 5998296,
+    "data_schema": 1
+  }
+}
