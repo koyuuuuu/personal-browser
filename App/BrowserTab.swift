@@ -129,6 +129,11 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
     var prefersApplication: ((URL) -> Bool)?
     var onPreferBrowser: ((URL) -> Void)?
     var onPreferApplication: ((URL) -> Void)?
+    let identity: BrowserIdentityPreferences
+    private var warningCheck: Task<Void, Never>?
+    private var warningGeneration = UUID()
+    private var committedGET = false
+    private var submittedForm = false
     private var lastTopLevelRequest: URLRequest?
     private var expectedInterruptions: [URL: Date] = [:]
     private var retriedInterruptedURLs = Set<URL>()
@@ -155,6 +160,7 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
     var activeDownloadURLs: [URL] { downloads.values.compactMap { $0.1 } }
 
     init(id: UUID = UUID(), isPrivate: Bool, configuration: WKWebViewConfiguration? = nil) {
+        identity = BrowserIdentityPreferences(isPrivate: isPrivate)
         self.id = id; self.isPrivate = isPrivate; self.suppliedConfiguration = configuration
         super.init()
         blockingObserver = ContentBlocking.shared.$configurationID.dropFirst().sink { [weak self] _ in
@@ -225,6 +231,8 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
                     guard let self, let url = view.url else { return }
                     (view as? SelectedTextWebView)?.clearSelection()
                     self.url = url; self.onStateChange?()
+                    // A single-page app can change routes without didFinish.
+                    if !view.isLoading { self.scheduleWarningCheck(view) }
                 }
             },
             view.observe(\.title, options: [.new]) { [weak self] view, _ in
@@ -385,6 +393,8 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
     }
 
     private func releaseWebView() {
+        cancelWarningCheck()
+        committedGET = false
         quietFullscreen?.detach(); quietFullscreen = nil
         cancelPageRecovery(resetBudget: false)
         if let view = liveWebView {
@@ -481,14 +491,64 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
     // JavaScript and subsequent session requests. Never switch for subframes.
     private func configureUserAgent(for target: URL?, view: WKWebView) {
         guard view === liveWebView else { return }
-        let agent = BrowserNavigationPolicy.playerUserAgent(for: target, os: ProcessInfo.processInfo.operatingSystemVersion,
-                                                            isPad: UIDevice.current.userInterfaceIdiom == .pad)
+        let agent = identity.userAgent(for: target)
         if view.customUserAgent != agent { view.customUserAgent = agent }
+    }
+
+    func reloadWithIdentity(_ target: URL) {
+        guard canReloadForLogin, let view = liveWebView, view.url == target else { return }
+        cancelWarningCheck()
+        configureUserAgent(for: target, view: view)
+        // Never replay the history item, which might have come from a POST.
+        view.load(URLRequest(url: target, cachePolicy: .reloadIgnoringLocalCacheData))
+    }
+
+    private func cancelWarningCheck() {
+        warningCheck?.cancel()
+        warningCheck = nil
+        warningGeneration = UUID()
+    }
+
+    private func canDetectWarning(_ view: WKWebView, target: URL, origin: String) -> Bool {
+        guard view === liveWebView, committedGET, view.url == target, !view.isLoading,
+              view.customUserAgent == nil, !usesCompatibilityMode(target), !pageUnavailable,
+              !hasUnsavedInput, !hasPasswordForms, !isProtectedForMedia, !isPageFullscreen,
+              dialog == nil, pendingConnection == nil, !certificateWarningShown, !lastNavigationWasDownload,
+              identity.detectionEnabled, identity.mode(origin) == .automatic,
+              identity.userAgent(for: target) == nil, let request = lastTopLevelRequest else { return false }
+        return BrowserNavigationPolicy.canRetryIdentity(target, request: request)
+    }
+
+    private func scheduleWarningCheck(_ view: WKWebView) {
+        guard view === liveWebView else { return }
+        cancelWarningCheck()
+        guard let target = view.url, let origin = ConnectionSecurity.origin(target),
+              canDetectWarning(view, target: target, origin: origin) else { return }
+        let generation = warningGeneration
+        // Bound checks for asynchronous warnings. No permanent DOM observer.
+        warningCheck = Task { @MainActor [weak self, weak view] in
+            for delay in [400, 1500, 4000] {
+                do { try await Task.sleep(for: .milliseconds(delay)) } catch { return }
+                guard let self, let view, self.warningGeneration == generation,
+                      self.canDetectWarning(view, target: target, origin: origin) else { return }
+                guard self.mayRecoverAutomatically?() == true, UIApplication.shared.applicationState == .active else { continue }
+                checkBrowserWarning(view, script: BrowserIdentityPreferences.warningScript) { [weak self, weak view] found in
+                    guard found, let self, let view, self.warningGeneration == generation,
+                          self.mayRecoverAutomatically?() == true, UIApplication.shared.applicationState == .active,
+                          self.canDetectWarning(view, target: target, origin: origin), self.canReloadForLogin,
+                          self.identity.rememberDetection(origin) else { return }
+                    self.reloadWithIdentity(target)
+                }
+            }
+        }
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         guard webView === liveWebView else { return }
         configureUserAgent(for: webView.url, view: webView)
+        committedGET = !submittedForm && (lastTopLevelRequest.map {
+            $0.httpMethod == "GET" && $0.httpBody == nil && $0.httpBodyStream == nil
+        } ?? false)
         // Some identity providers open a window only after an asynchronous
         // response. Permit this only for an explicitly opted-in document.
         webView.configuration.preferences.javaScriptCanOpenWindowsAutomatically =
@@ -506,11 +566,14 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
             self.url = url
             onVisit?(url, webView.title ?? url.host ?? "ページ")
         }
+        scheduleWarningCheck(webView)
         capturePreview()
         onStateChange?()
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        cancelWarningCheck()
+        committedGET = false
         quietFullscreen?.reset()
         hasUnsavedInput = false
         PasswordFormController.shared.reset(webView)
@@ -664,6 +727,7 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable, WKNavigationDe
             if [.linkActivated, .formSubmitted, .formResubmitted, .backForward, .reload].contains(navigationAction.navigationType) {
                 cancelPageRecovery(resetBudget: true)
             }
+            submittedForm = [.formSubmitted, .formResubmitted].contains(navigationAction.navigationType)
             lastTopLevelRequest = navigationAction.request
         }
         // Let WebKit perform ordinary navigation and create its own auxiliary

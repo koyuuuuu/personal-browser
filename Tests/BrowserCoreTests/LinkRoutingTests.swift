@@ -1,3 +1,6 @@
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import XCTest
 @testable import BrowserCore
 
@@ -53,6 +56,34 @@ final class LinkRoutingTests: XCTestCase {
             XCTAssertNil(BrowserNavigationPolicy.playerUserAgent(for: url, os: os, isPad: true), target)
         }
         XCTAssertNil(BrowserNavigationPolicy.playerUserAgent(for: nil, os: os, isPad: false))
+    }
+
+    func testBrowserIdentityModesAndRetryBoundaries() throws {
+        let os = OperatingSystemVersion(majorVersion: 18, minorVersion: 4, patchVersion: 1)
+        let audio = try XCTUnwrap(URL(string: "https://audee-membership.jp/channel/audio/example"))
+        let player = try XCTUnwrap(URL(string: "https://media.example/watch"))
+        for isPad in [true, false] {
+            let safari = try XCTUnwrap(BrowserNavigationPolicy.playerUserAgent(for: audio, os: os, isPad: isPad))
+            XCTAssertTrue(safari.contains(isPad ? "iPad; CPU OS" : "iPhone; CPU iPhone OS"))
+            XCTAssertNil(BrowserNavigationPolicy.playerUserAgent(for: audio, os: os, isPad: isPad, identity: .webKit, detected: true))
+            XCTAssertEqual(BrowserNavigationPolicy.playerUserAgent(for: player, os: os, isPad: isPad, identity: .safari), safari)
+            XCTAssertEqual(BrowserNavigationPolicy.playerUserAgent(for: player, os: os, isPad: isPad, detected: true), safari)
+            for host in ["media.example", "audee-membership.jp.example", "audee-membership.jp:8080", "account.audee-membership.jp"] {
+                XCTAssertNil(BrowserNavigationPolicy.playerUserAgent(for: URL(string: "https://" + host), os: os, isPad: isPad))
+            }
+        }
+        var request = URLRequest(url: player)
+        XCTAssertTrue(BrowserNavigationPolicy.canRetryIdentity(player, request: request))
+        XCTAssertFalse(BrowserNavigationPolicy.canRetryIdentity(audio, request: request))
+        for path in ["/login", "/#/sign-in", "/oauth2/authorize", "/checkout", "/?code=abc", "/?access_token=a", "/%61uth"] {
+            let unsafe = try XCTUnwrap(URL(string: "https://media.example" + path))
+            XCTAssertFalse(BrowserNavigationPolicy.canRetryIdentity(unsafe, request: request))
+            XCTAssertFalse(BrowserNavigationPolicy.canRetryIdentity(player, request: URLRequest(url: unsafe)))
+        }
+        request.httpMethod = "POST"
+        XCTAssertFalse(BrowserNavigationPolicy.canRetryIdentity(player, request: request))
+        request.httpMethod = "GET"; request.httpBody = Data([1])
+        XCTAssertFalse(BrowserNavigationPolicy.canRetryIdentity(player, request: request))
     }
 
     func testRecoveryNeverReplaysFormsOrTreatsUnrelatedErrorsAsInterruptions() {

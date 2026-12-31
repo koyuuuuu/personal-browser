@@ -401,6 +401,7 @@ final class BrowserStore: ObservableObject {
     func clearWebsiteData() {
         guard !isClearingData else { return }
         isClearingData = true
+        BrowserIdentityPreferences.clearSavedSites()
         closedTabs = []
         let dataStores = [WKWebsiteDataStore.default()] + tabs.filter(\.isPrivate).map { $0.webView.configuration.websiteDataStore }
         for tab in tabs { tab.dispose() }

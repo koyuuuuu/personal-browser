@@ -33,4 +33,6 @@ void PBConfigureVideoOrientation(WKWebView *view, WKFrameInfo * _Nullable frame,
     NS_SWIFT_NAME(configureVideoOrientation(_:frame:enabled:active:));
 void PBEnterVideoFullscreen(WKWebView *view, WKFrameInfo *frame, NSString *document, NSString *video)
     NS_SWIFT_NAME(enterVideoFullscreen(_:frame:document:video:));
+void PBCheckBrowserWarning(WKWebView *view, NSString *script, void (^completion)(BOOL found))
+    NS_SWIFT_NAME(checkBrowserWarning(_:script:completion:));
 NS_ASSUME_NONNULL_END

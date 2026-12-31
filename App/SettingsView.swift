@@ -15,6 +15,8 @@ struct SettingsView: View {
                         .accessibilityIdentifier("updateSettingsLink")
                     NavigationLink("ブラウザ機能") { FeatureSettingsView(store: store) }
                         .accessibilityIdentifier("featureSettingsLink")
+                    NavigationLink("ブラウザの識別情報") { BrowserIdentitySettings(store: store) { dismiss() } }
+                        .accessibilityIdentifier("browserIdentitySettingsLink")
                     NavigationLink("パスワード", destination: PasswordVaultView(page: nil)).accessibilityIdentifier("passwordSettingsLink")
                     NavigationLink("お気に入り") { FavoritesSettingsView(store: store) }.accessibilityIdentifier("favoritesSettingsLink")
                     NavigationLink("外部リンク・ショートカット") { ExternalLinksSettingsView(store: store) }

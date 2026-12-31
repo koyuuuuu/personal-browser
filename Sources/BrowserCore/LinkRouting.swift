@@ -1,3 +1,6 @@
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import Foundation
 
 public enum IncomingBrowserLink {
@@ -77,18 +80,42 @@ public enum SearchAddress {
     }
 }
 
+public enum BrowserIdentity: String, CaseIterable, Sendable {
+    case automatic, webKit, safari
+}
+
 public enum BrowserNavigationPolicy {
     // The channel, live and archive screens share a single document. The player
     // opens its session from that document, sometimes without a new navigation.
-    public static func playerUserAgent(for url: URL?, os: OperatingSystemVersion, isPad: Bool) -> String? {
-        guard let url, url.scheme?.lowercased() == "https",
-              url.host?.lowercased() == "nicochannel.jp", (url.port ?? 443) == 443 else { return nil }
+    public static func playerUserAgent(for url: URL?, os: OperatingSystemVersion, isPad: Bool,
+                                       identity: BrowserIdentity = .automatic, detected: Bool = false) -> String? {
+        guard let url, url.scheme?.lowercased() == "https", WebURLPolicy.allows(url),
+              identity != .webKit else { return nil }
+        let knownPlayer = (url.port ?? 443) == 443 &&
+            ["nicochannel.jp", "audee-membership.jp"].contains(url.host?.lowercased() ?? "")
+        guard identity == .safari || knownPlayer || detected else { return nil }
         // Keep the Safari tokens for playback without requesting the phone layout on iPad.
         let device = isPad ? "iPad; CPU OS" : "iPhone; CPU iPhone OS"
         let version = "\(os.majorVersion).\(os.minorVersion)"
         let cpu = "\(os.majorVersion)_\(os.minorVersion)" + (os.patchVersion > 0 ? "_\(os.patchVersion)" : "")
         return "Mozilla/5.0 (\(device) \(cpu) like Mac OS X) AppleWebKit/605.1.15 " +
             "(KHTML, like Gecko) Version/\(version) Mobile/15E148 Safari/604.1"
+    }
+
+    // A compatibility retry is a new GET. Exclude authentication and checkout
+    // routes, including single-page app fragments and one-time redirect links.
+    public static func canRetryIdentity(_ url: URL, request: URLRequest) -> Bool {
+        guard request.httpMethod == "GET", request.httpBody == nil, request.httpBodyStream == nil,
+              let requested = request.url, url.scheme?.lowercased() == "https",
+              let origin = ConnectionSecurity.origin(url), origin == ConnectionSecurity.origin(requested)
+        else { return false }
+        for target in [requested, url] {
+            let host = target.host?.lowercased() ?? ""
+            if ["dash.cloudflare.com", "challenges.cloudflare.com", "account.nicovideo.jp"].contains(host) { return false }
+            let route = (target.absoluteString.removingPercentEncoding ?? target.absoluteString).lowercased()
+            if route.range(of: #"(?:^|[^a-z0-9])(?:log[-_]?in|sign[-_]?in|oauth2?|sso|saml|auth|authorize|callback|checkout|payment|purchase|logout|cdn-cgi|challenge|code|token|password|verify|session|state)(?:[^a-z0-9]|$)"#, options: .regularExpression) != nil { return false }
+        }
+        return true
     }
 
     public static func canReplay(method: String?, hasBody: Bool) -> Bool {

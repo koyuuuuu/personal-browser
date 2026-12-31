@@ -49,6 +49,7 @@ PATH_AREAS = {
     "App/TabOverviewPresentation.swift": ["live-overview"],
     "App/TabRetentionPreferences.swift": ["session-navigation"],
     "App/PageEditObserver.swift": ["session-navigation"],
+    "App/BrowserIdentity.swift": ["settings", "session-navigation"],
     "App/BrowserRegressionFixtures.swift": ["session-navigation", "photo-saving", "live-overview"],
     "Sources/BrowserCore/TabRetentionPolicy.swift": ["session-navigation"],
     "App/VideoOrientationController.swift": ["video-orientation"],

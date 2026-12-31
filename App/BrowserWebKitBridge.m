@@ -95,3 +95,11 @@ void PBEnterVideoFullscreen(WKWebView *view, WKFrameInfo *frame, NSString *docum
                    arguments:@{@"document": document, @"video": video}
                      inFrame:frame inContentWorld:WKContentWorld.defaultClientWorld completionHandler:nil];
 }
+
+void PBCheckBrowserWarning(WKWebView *view, NSString *script, void (^completion)(BOOL found))
+{
+    [view evaluateJavaScript:script inFrame:nil inContentWorld:WKContentWorld.defaultClientWorld
+           completionHandler:^(id result, NSError *error) {
+        completion(!error && [result isKindOfClass:NSNumber.class] && [result boolValue]);
+    }];
+}
