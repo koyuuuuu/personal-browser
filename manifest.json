@@ -2,6 +2,38 @@
   "releases": [
     {
       "file": "PersonalBrowser.ipa",
+      "sha256": "a3fdb236bd58a11c46e6c64ac1717c71eba0ad7034b360fda0d194d3b3963882",
+      "bundle_id": "local.personalbrowser.app",
+      "version": "0.19.1",
+      "build": "129",
+      "minimum_ios": "17.0",
+      "target_ios": "18.4.1",
+      "architecture": "arm64",
+      "platform": "iOS device",
+      "embedded_profile": false,
+      "signature_resources": false,
+      "installation_verified": false,
+      "source_commit": "9ed1f74867f9e8f0dc0c1206789db70482fe72a7",
+      "data_schema": 1,
+      "size": 5998296,
+      "date": "2026-12-31T06:23:16.618741+00:00",
+      "description": "AuDeeメンバーシップをSafari互換で開きます。ほかのサイトでも非対応の案内を検出すると、安全に開き直せるページで一度だけ切り替えます。「設定」→「ブラウザの識別情報」からサイトごとに変更できます。",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "閲覧中のWebサイトでカメラを使用するために必要です。",
+          "NSFaceIDUsageDescription": "このブラウザのパスワード保管庫を安全に開くために使用します。",
+          "NSLocalNetworkUsageDescription": "自宅のネットワークにある自作アプリや動画サーバーへ接続するために使用します。",
+          "NSMicrophoneUsageDescription": "閲覧中のWebサイトでマイクを使用するために必要です。",
+          "NSMotionUsageDescription": "動画を全画面で表示する際に、端末の傾きに合わせて画面の向きを調整します。",
+          "NSPhotoLibraryAddUsageDescription": "Webページやダウンロード一覧で選んだ画像や動画を写真アプリに保存します。",
+          "NSPhotoLibraryUsageDescription": "Webページから選んだ画像を写真に保存するために使用します。"
+        }
+      },
+      "tag": "v0.19.1-build.129"
+    },
+    {
+      "file": "PersonalBrowser.ipa",
       "sha256": "69298527e7a1c034275626b3927a0c144ed3e24b54f85190940208759796119e",
       "bundle_id": "local.personalbrowser.app",
       "version": "0.19.0",

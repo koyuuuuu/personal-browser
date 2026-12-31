@@ -12,6 +12,16 @@
       "iconURL": "https://raw.githubusercontent.com/koyuuuuu/personal-browser-distribution/main/icon.png",
       "versions": [
         {
+          "version": "0.19.1",
+          "buildVersion": "129",
+          "date": "2026-12-31T06:23:16.618741+00:00",
+          "localizedDescription": "AuDeeメンバーシップをSafari互換で開きます。ほかのサイトでも非対応の案内を検出すると、安全に開き直せるページで一度だけ切り替えます。「設定」→「ブラウザの識別情報」からサイトごとに変更できます。",
+          "downloadURL": "https://github.com/koyuuuuu/personal-browser-distribution/releases/download/v0.19.1-build.129/PersonalBrowser.ipa",
+          "size": 5998296,
+          "minOSVersion": "17.0",
+          "sha256": "a3fdb236bd58a11c46e6c64ac1717c71eba0ad7034b360fda0d194d3b3963882"
+        },
+        {
           "version": "0.19.0",
           "buildVersion": "128",
           "date": "2026-12-30T10:15:46.152488+00:00",
