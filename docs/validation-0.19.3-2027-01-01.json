@@ -1,0 +1,48 @@
+{
+  "date_utc": "2027-01-01",
+  "version": "0.19.3",
+  "build": "131",
+  "source_commit": "3fb28b4d5723e24b9b6bfb17d404cfabbff1f4b5",
+  "tag": "v0.19.3-build.131",
+  "ci_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/53168930823",
+  "delivery_status": "published",
+  "implementation": "Replace the address field with a one-line site label above the toolbar during web input. Preserve address search, the password suggestion row and the normal visibility policy on keyboard dismissal.",
+  "verification": {
+    "browser_interactions": "BrowserInteractionTests passed, including compact display of the site name without URL path or query.",
+    "normal_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/53168913655",
+    "normal_run_conclusion": "cancelled",
+    "python_tooling": 64,
+    "project_check": "passed",
+    "pasteboard_review": "Only explicit copy actions write to UIPasteboard. No direct pasteboard content reads in the app.",
+    "device_families": [
+      1,
+      2
+    ],
+    "orientation_count": {
+      "iPhone": 3,
+      "iPad": 4
+    },
+    "native_release_build": "passed",
+    "public_delivery_and_local_ipa_match": true,
+    "device_verification_pending": [
+      "Typing on iPhone and iPad, keyboard appearance and dismissal, and password row geometry. Updated UI scenarios were not run."
+    ]
+  },
+  "public_release": "https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.19.3-build.131",
+  "ipa": {
+    "file": "PersonalBrowser.ipa",
+    "sha256": "d6ea3d12448fd80a3045783fe038b8da5580219c26224c37af6d5fbfda03b7d2",
+    "bundle_id": "local.personalbrowser.app",
+    "version": "0.19.3",
+    "build": "131",
+    "minimum_ios": "17.0",
+    "target_ios": "18.4.1",
+    "architecture": "arm64",
+    "platform": "iOS device",
+    "embedded_profile": false,
+    "signature_resources": false,
+    "installation_verified": false,
+    "size": 6030264,
+    "data_schema": 1
+  }
+}
