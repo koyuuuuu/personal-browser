@@ -12,6 +12,16 @@
       "iconURL": "https://raw.githubusercontent.com/koyuuuuu/personal-browser-distribution/main/icon.png",
       "versions": [
         {
+          "version": "0.19.2",
+          "buildVersion": "130",
+          "date": "2027-01-01T16:17:01.895497+00:00",
+          "localizedDescription": "ブックマークと履歴を一覧上部のタブで切り替えられます。Watch HTMLのリンク解析と接続先設定で、他のアプリからの貼り付けにiOS標準のペーストボタンを使うようにしました。",
+          "downloadURL": "https://github.com/koyuuuuu/personal-browser-distribution/releases/download/v0.19.2-build.130/PersonalBrowser.ipa",
+          "size": 6021795,
+          "minOSVersion": "17.0",
+          "sha256": "d5651273b1ca73c76e04c0d0a49306f2c4db134b955e51242faeff7cd2f38c11"
+        },
+        {
           "version": "0.19.1",
           "buildVersion": "129",
           "date": "2026-12-31T06:23:16.618741+00:00",

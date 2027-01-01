@@ -2,6 +2,38 @@
   "releases": [
     {
       "file": "PersonalBrowser.ipa",
+      "sha256": "d5651273b1ca73c76e04c0d0a49306f2c4db134b955e51242faeff7cd2f38c11",
+      "bundle_id": "local.personalbrowser.app",
+      "version": "0.19.2",
+      "build": "130",
+      "minimum_ios": "17.0",
+      "target_ios": "18.4.1",
+      "architecture": "arm64",
+      "platform": "iOS device",
+      "embedded_profile": false,
+      "signature_resources": false,
+      "installation_verified": false,
+      "source_commit": "e71cb9c223b0ff56f718d12af28de4efcb5b9ef8",
+      "data_schema": 1,
+      "size": 6021795,
+      "date": "2027-01-01T16:17:01.895497+00:00",
+      "description": "ブックマークと履歴を一覧上部のタブで切り替えられます。Watch HTMLのリンク解析と接続先設定で、他のアプリからの貼り付けにiOS標準のペーストボタンを使うようにしました。",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "閲覧中のWebサイトでカメラを使用するために必要です。",
+          "NSFaceIDUsageDescription": "このブラウザのパスワード保管庫を安全に開くために使用します。",
+          "NSLocalNetworkUsageDescription": "自宅のネットワークにある自作アプリや動画サーバーへ接続するために使用します。",
+          "NSMicrophoneUsageDescription": "閲覧中のWebサイトでマイクを使用するために必要です。",
+          "NSMotionUsageDescription": "動画を全画面で表示する際に、端末の傾きに合わせて画面の向きを調整します。",
+          "NSPhotoLibraryAddUsageDescription": "Webページやダウンロード一覧で選んだ画像や動画を写真アプリに保存します。",
+          "NSPhotoLibraryUsageDescription": "Webページから選んだ画像を写真に保存するために使用します。"
+        }
+      },
+      "tag": "v0.19.2-build.130"
+    },
+    {
+      "file": "PersonalBrowser.ipa",
       "sha256": "a3fdb236bd58a11c46e6c64ac1717c71eba0ad7034b360fda0d194d3b3963882",
       "bundle_id": "local.personalbrowser.app",
       "version": "0.19.1",
