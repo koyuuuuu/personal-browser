@@ -12,6 +12,16 @@
       "iconURL": "https://raw.githubusercontent.com/koyuuuuu/personal-browser-distribution/main/icon.png",
       "versions": [
         {
+          "version": "0.19.3",
+          "buildVersion": "131",
+          "date": "2027-01-01T16:59:33.483030+00:00",
+          "localizedDescription": "Webページの入力中はアドレスバーを隠し、ツールバーの上にドメイン名を小さく表示します。アドレスバーでの検索とキーボード上のパスワード候補は引き続き利用できます。",
+          "downloadURL": "https://github.com/koyuuuuu/personal-browser-distribution/releases/download/v0.19.3-build.131/PersonalBrowser.ipa",
+          "size": 6030264,
+          "minOSVersion": "17.0",
+          "sha256": "d6ea3d12448fd80a3045783fe038b8da5580219c26224c37af6d5fbfda03b7d2"
+        },
+        {
           "version": "0.19.2",
           "buildVersion": "130",
           "date": "2027-01-01T16:17:01.895497+00:00",

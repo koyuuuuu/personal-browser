@@ -2,6 +2,38 @@
   "releases": [
     {
       "file": "PersonalBrowser.ipa",
+      "sha256": "d6ea3d12448fd80a3045783fe038b8da5580219c26224c37af6d5fbfda03b7d2",
+      "bundle_id": "local.personalbrowser.app",
+      "version": "0.19.3",
+      "build": "131",
+      "minimum_ios": "17.0",
+      "target_ios": "18.4.1",
+      "architecture": "arm64",
+      "platform": "iOS device",
+      "embedded_profile": false,
+      "signature_resources": false,
+      "installation_verified": false,
+      "source_commit": "3fb28b4d5723e24b9b6bfb17d404cfabbff1f4b5",
+      "data_schema": 1,
+      "size": 6030264,
+      "date": "2027-01-01T16:59:33.483030+00:00",
+      "description": "Webページの入力中はアドレスバーを隠し、ツールバーの上にドメイン名を小さく表示します。アドレスバーでの検索とキーボード上のパスワード候補は引き続き利用できます。",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "閲覧中のWebサイトでカメラを使用するために必要です。",
+          "NSFaceIDUsageDescription": "このブラウザのパスワード保管庫を安全に開くために使用します。",
+          "NSLocalNetworkUsageDescription": "自宅のネットワークにある自作アプリや動画サーバーへ接続するために使用します。",
+          "NSMicrophoneUsageDescription": "閲覧中のWebサイトでマイクを使用するために必要です。",
+          "NSMotionUsageDescription": "動画を全画面で表示する際に、端末の傾きに合わせて画面の向きを調整します。",
+          "NSPhotoLibraryAddUsageDescription": "Webページやダウンロード一覧で選んだ画像や動画を写真アプリに保存します。",
+          "NSPhotoLibraryUsageDescription": "Webページから選んだ画像を写真に保存するために使用します。"
+        }
+      },
+      "tag": "v0.19.3-build.131"
+    },
+    {
+      "file": "PersonalBrowser.ipa",
       "sha256": "d5651273b1ca73c76e04c0d0a49306f2c4db134b955e51242faeff7cd2f38c11",
       "bundle_id": "local.personalbrowser.app",
       "version": "0.19.2",
