@@ -1,0 +1,48 @@
+{
+  "date_utc": "2027-01-01",
+  "version": "0.19.2",
+  "build": "130",
+  "source_commit": "e71cb9c223b0ff56f718d12af28de4efcb5b9ef8",
+  "tag": "v0.19.2-build.130",
+  "ci_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/53164030967",
+  "delivery_status": "published",
+  "implementation": "Use system PasteButton for Watch HTML links and server setup. Switch between bookmarks and history with a segmented picker and retain the bookmark path and expanded history periods in the sheet.",
+  "verification": {
+    "library_features": "LibraryFeatureTests passed, including pasted URL validation and query handling.",
+    "normal_run": "https://github.com/koyuuuuu/personal-browser/actions/runs/53164011547",
+    "normal_run_conclusion": "cancelled",
+    "python_tooling": 64,
+    "project_check": "passed",
+    "pasteboard_review": "Only explicit copy actions write to UIPasteboard. No direct pasteboard content reads in the app.",
+    "device_families": [
+      1,
+      2
+    ],
+    "orientation_count": {
+      "iPhone": 3,
+      "iPad": 4
+    },
+    "native_release_build": "passed",
+    "public_delivery_and_local_ipa_match": true,
+    "device_verification_pending": [
+      "System paste authorization and library navigation on iPhone and iPad. UI scenarios updated but not run."
+    ]
+  },
+  "public_release": "https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.19.2-build.130",
+  "ipa": {
+    "file": "PersonalBrowser.ipa",
+    "sha256": "d5651273b1ca73c76e04c0d0a49306f2c4db134b955e51242faeff7cd2f38c11",
+    "bundle_id": "local.personalbrowser.app",
+    "version": "0.19.2",
+    "build": "130",
+    "minimum_ios": "17.0",
+    "target_ios": "18.4.1",
+    "architecture": "arm64",
+    "platform": "iOS device",
+    "embedded_profile": false,
+    "signature_resources": false,
+    "installation_verified": false,
+    "size": 6021795,
+    "data_schema": 1
+  }
+}

@@ -2,7 +2,9 @@
 
 iPhone・iPad向けの個人用ブラウザ。SwiftUIとWKWebViewで新規実装し、Windowsで編集、クラウドmacOSでビルド、SideStoreで実機へ導入・再署名する。
 
-**最新配信版は0.19.1 build 129。AuDeeメンバーシップのSafari互換表示、非対応ブラウザ案内の自動検出と切り替え、設定からのサイト別「ブラウザの識別情報」に対応しています。** [リリース](https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.19.1-build.129)、[配信記録](docs/validation-0.19.1-2026-12-31.json)。本体ソースは[koyuuuuu/personal-browser](https://github.com/koyuuuuu/personal-browser)で公開し、標準の公開リポジトリ用Actionsランナーを利用する。
+**最新配信版は0.19.2 build 130。ブックマークと履歴を同じ画面で切り替えられます。** [リリース](https://github.com/koyuuuuu/personal-browser-distribution/releases/tag/v0.19.2-build.130)、[配信記録](docs/validation-0.19.2-2027-01-01.json)。本体ソースは[koyuuuuu/personal-browser](https://github.com/koyuuuuu/personal-browser)で公開し、標準の公開リポジトリ用Actionsランナーを利用する。
+
+ブックマークまたは履歴を開き、一覧上部で「ブックマーク」「履歴」を切り替えます。フォルダ内からも切り替えられます。Watch HTMLへコピーしたリンクを渡すには、メニューの「Watch HTMLで解析」の右側にあるペーストボタンを押します。接続先を設定するときもOS標準のペーストボタンを使えます。
 
 ログインボタンを押しても進まない場合は、ログイン画面で入力前に「…」→「ログイン互換モード」→「再読み込み」を選んでください。読み込み済みのHTTPSページで、GETで開き直せる場合に表示されます。入力中の内容は消えることがあります。
 
