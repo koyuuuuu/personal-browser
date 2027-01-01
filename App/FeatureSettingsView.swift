@@ -78,12 +78,20 @@ struct FeatureSettingsView: View {
                     .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                 Button("現在のWatch HTMLを接続先にする") { store.useCurrentWatchHTML() }
                     .disabled(store.selectedTab?.url.map { !["/watch", "/watch.html"].contains($0.path.lowercased()) } ?? true)
-                Button("コピーしたWatch HTMLのURLを設定") {
-                    if let url = UIPasteboard.general.url ?? UIPasteboard.general.string.flatMap({ URL(string: $0) }), url.scheme == "https", WebURLPolicy.allows(url) {
-                        var prefs = store.features; prefs.watchHTMLAddress = url.absoluteString; store.updateFeatures(prefs)
-                    } else { store.notice = "HTTPSのWatch HTMLのURLをコピーしてください。" }
+                LabeledContent("Watch HTMLのURLを設定") {
+                    LinkPasteButton { url in
+                        guard let url, url.scheme?.lowercased() == "https" else {
+                            store.notice = "HTTPSのWatch HTMLのURLをコピーしてください。"
+                            return
+                        }
+                        var prefs = store.features
+                        prefs.watchHTMLAddress = url.absoluteString
+                        store.updateFeatures(prefs)
+                    }
+                    .controlSize(.small)
+                    .accessibilityIdentifier("pasteWatchServer")
                 }
-                Text("自作ビデオサーバーの接続先を保存します。メニューの「コピーしたリンクをWatch HTMLで解析」またはリンクの長押しから、urlパラメータで入力欄へ渡します。トンネルのトークンやパスワードは入力しません。")
+                Text("自作ビデオサーバーの接続先を保存します。メニューの「Watch HTMLで解析」のペーストボタンまたはリンクの長押しから、urlパラメータで入力欄へ渡します。トンネルのトークンやパスワードは入力しません。")
                     .font(.footnote).foregroundStyle(.secondary)
             } header: { Text("Watch HTMLとの連携") }
             Section("リンクを開くアプリ") {

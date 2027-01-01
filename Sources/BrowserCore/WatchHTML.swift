@@ -1,6 +1,13 @@
 import Foundation
 
 public enum WatchHTML {
+    public static func pastedLink(_ text: String) -> URL? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.contains(where: { $0.isNewline }), let url = URL(string: trimmed),
+              WebURLPolicy.allows(url) else { return nil }
+        return url
+    }
+
     public static func destination(address: String, video: URL) throws -> URL {
         guard WebURLPolicy.allows(video), let base = URL(string: address.trimmingCharacters(in: .whitespacesAndNewlines)),
               WebURLPolicy.allows(base), base.scheme == "https",

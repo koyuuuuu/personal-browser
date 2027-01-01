@@ -241,6 +241,16 @@
 			"isa" = "PBXBuildFile";
 			"fileRef" = "1238188354BD19180AF05EE7";
 		};
+		"558FE1D50A26DC6C4A707172" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "LinkPasteButton.swift";
+			"sourceTree" = "<group>";
+		};
+		"D7A2FD5F80BC727F0F565524" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "558FE1D50A26DC6C4A707172";
+		};
 		"3E923CD9BE31B35C0F78F156" = {
 			"isa" = "PBXFileReference";
 			"lastKnownFileType" = "sourcecode.swift";
@@ -586,6 +596,7 @@
 				"25F24719363985F7CAED328B",
 				"7F17D9354EEC9248D830A539",
 				"1238188354BD19180AF05EE7",
+				"558FE1D50A26DC6C4A707172",
 				"3E923CD9BE31B35C0F78F156",
 				"6EBB4CF607A32DC60E1E1926",
 				"1C99BFA746846CED318292E6",
@@ -1031,7 +1042,7 @@
 				"INFOPLIST_FILE" = "App/Info.plist";
 				"GENERATE_INFOPLIST_FILE" = "NO";
 				"CURRENT_PROJECT_VERSION" = "1";
-				"MARKETING_VERSION" = "0.19.1";
+				"MARKETING_VERSION" = "0.19.2";
 				"CODE_SIGN_STYLE" = "Automatic";
 				"TARGETED_DEVICE_FAMILY" = "1,2";
 				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
@@ -1059,7 +1070,7 @@
 				"INFOPLIST_FILE" = "App/Info.plist";
 				"GENERATE_INFOPLIST_FILE" = "NO";
 				"CURRENT_PROJECT_VERSION" = "1";
-				"MARKETING_VERSION" = "0.19.1";
+				"MARKETING_VERSION" = "0.19.2";
 				"CODE_SIGN_STYLE" = "Automatic";
 				"TARGETED_DEVICE_FAMILY" = "1,2";
 				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
@@ -1164,6 +1175,7 @@
 				"C8EFF5B7D307612D29CB2DB3",
 				"4F3B9EA07863F46CB504FF0B",
 				"E82967650E1C993CC0CA32FF",
+				"D7A2FD5F80BC727F0F565524",
 				"963FC7554E7A60665EAFAC35",
 				"518298A2AB9B17CB2CC1A50D",
 				"39315D3D2FF1BBB6CB16CFF3",

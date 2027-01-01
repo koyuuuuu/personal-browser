@@ -57,6 +57,15 @@ final class LibraryFeatureTests: XCTestCase {
         XCTAssertEqual(URLComponents(url: external, resolvingAgainstBaseURL: false)?.queryItems?.first?.value, url.absoluteString)
         XCTAssertNil(ExternalApplication.chrome.destination(for: URL(string: "javascript:alert(1)")!))
     }
+    func testWatchHTMLPastedLinkAcceptsOnlySingleWebURLs() {
+        let url = "https://example.com/a?x=1&next=%2F#clip"
+        XCTAssertEqual(WatchHTML.pastedLink("  " + url + "\n")?.absoluteString, url)
+        XCTAssertEqual(WatchHTML.pastedLink("http://example.com/")?.host, "example.com")
+        for text in ["", "file:///private/data", "javascript:alert(1)", "https://user:@example.com",
+                     "example.com", "https://example.com/\nhttps://other.example/"] {
+            XCTAssertNil(WatchHTML.pastedLink(text))
+        }
+    }
     func testWatchHTMLPassesVideoURLWithoutQueryInjection() throws {
         let video = URL(string: "https://youtu.be/example?a=1&b=2")!
         let url = try WatchHTML.destination(address: "https://private.example/watch.html?url=old", video: video)

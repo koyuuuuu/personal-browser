@@ -1,10 +1,10 @@
 {
-  "version": "0.19.1",
+  "version": "0.19.2",
   "bundle_id": "local.personalbrowser.app",
   "data_schema": 1,
   "public_repository": "koyuuuuu/personal-browser-distribution",
   "name": "Personal Browser",
   "developer_name": "Personal Browser",
   "description": "自分専用のブラウザ。タブ、履歴、ブックマーク、プライベート閲覧、UIカスタマイズに対応。",
-  "release_notes": "AuDeeメンバーシップをSafari互換で開きます。ほかのサイトでも非対応の案内を検出すると、安全に開き直せるページで一度だけ切り替えます。「設定」→「ブラウザの識別情報」からサイトごとに変更できます。"
+  "release_notes": "ブックマークと履歴を一覧上部のタブで切り替えられます。Watch HTMLのリンク解析と接続先設定で、他のアプリからの貼り付けにiOS標準のペーストボタンを使うようにしました。"
 }

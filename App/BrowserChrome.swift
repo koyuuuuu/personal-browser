@@ -289,7 +289,19 @@ struct TabBrowserView: View {
         }
         menuRow("パスワード", systemImage: "key") { showSheet(.passwords(PasswordPageRequest(tab: tab))) }
         menuRow("音声ミキサー", systemImage: "slider.vertical.3") { showSheet(.audioMixer) }
-        menuRow("コピーしたリンクをWatch HTMLで解析", systemImage: "play.rectangle.on.rectangle") { store.analyzeCopiedLink() }
+        HStack(spacing: 8) {
+            Text("Watch HTMLで解析")
+            Spacer(minLength: 0)
+            LinkPasteButton { url in
+                menuPresented = false
+                store.analyzePastedLink(url)
+            }
+            .controlSize(.small)
+            .accessibilityIdentifier("pasteWatchMenu")
+        }
+        .padding(.horizontal, 16).padding(.vertical, 6)
+        .frame(minHeight: 44)
+        .overlay(alignment: .top) { Divider().allowsHitTesting(false) }
         if tab.url.map({ ["/watch", "/watch.html"].contains($0.path.lowercased()) }) == true {
             menuRow("このページをWatch HTMLの接続先にする", systemImage: "link.badge.plus") { store.useCurrentWatchHTML() }
         }
@@ -389,8 +401,7 @@ struct BrowserChrome: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 0) {
                 ForEach(values) { action in
-                    Button { performAddress(action) } label: { Image(systemName: action == .reload && tab.isLoading ? "xmark" : action.symbol).font(.system(size: 17)).frame(width: 32, height: 36) }
-                        .accessibilityLabel(action.label).accessibilityIdentifier((left ? "addressLeft-" : "addressRight-") + action.rawValue).disabled(disabledAddress(action))
+                    actionButton(action, side: left ? "addressLeft-" : "addressRight-")
                 }
             }
         }.frame(width: sideWidth(values), height: 36)
@@ -494,14 +505,28 @@ struct BrowserChrome: View {
         }
         .accessibilityLabel("バーを非表示").accessibilityIdentifier("hideChromeButton")
     }
-    private func actionButton(_ action: AddressBarAction) -> some View {
-        Button { performAddress(action) } label: {
-            Image(systemName: action == .reload && tab.isLoading ? "xmark" : action.symbol)
-                .font(.system(size: compact ? 17 : 20))
-                .frame(maxWidth: compact ? 32 : .infinity, minHeight: compact ? 36 : 44)
+    private func actionButton(_ action: AddressBarAction, side: String? = nil) -> some View {
+        let small = compact || side != nil
+        return Group {
+            if action == .watchHTML {
+                LinkPasteButton { url in
+                    addressFocused.wrappedValue = false
+                    store.analyzePastedLink(url)
+                }
+                .labelStyle(.iconOnly).controlSize(.small)
+                .frame(maxWidth: small ? 32 : .infinity, minHeight: small ? 36 : 44)
+            } else {
+                Button { performAddress(action) } label: {
+                    Image(systemName: action == .reload && tab.isLoading ? "xmark" : action.symbol)
+                        .font(.system(size: small ? 17 : 20))
+                        .frame(maxWidth: small ? 32 : .infinity, minHeight: small ? 36 : 44)
+                }
+            }
         }
+        .frame(width: side == nil ? nil : 32)
         .accessibilityLabel(action == .reload && tab.isLoading ? "読み込みを停止" : action.label)
-        .accessibilityIdentifier(action.rawValue + "Button").disabled(disabledAddress(action))
+        .accessibilityIdentifier(side.map { $0 + action.rawValue } ?? (action.rawValue + "Button"))
+        .disabled(disabledAddress(action))
     }
     private var menu: some View {
         Button(action: openMenu) {
@@ -533,7 +558,6 @@ struct BrowserChrome: View {
         case .history: showSheet(.history)
         case .find: tab.webView.findInteraction?.presentFindNavigator(showingReplace: false)
         case .downloads: showSheet(.downloads)
-        case .watchHTML: store.analyzeCopiedLink()
         case .favorite: store.addFavorite()
         case .addBookmark: store.addBookmark()
         case .settings: showSheet(.settings)

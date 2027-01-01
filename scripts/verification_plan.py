@@ -76,6 +76,8 @@ PATH_AREAS = {
     "App/BrowserViews.swift": ["chrome", "home", "browsing-layout"],
     "App/TabGridView.swift": ["tabs"], "App/TabOverview.swift": ["tabs"],
     "App/HomePageView.swift": ["home", "favorites"], "App/FavoritesSettingsView.swift": ["favorites"],
+    "App/LinkPasteButton.swift": ["chrome", "settings"],
+    "Sources/BrowserCore/WatchHTML.swift": ["library"],
     "App/LibraryView.swift": ["library"], "App/SafariImport.swift": ["library"],
     "App/SettingsView.swift": ["settings"], "App/FeatureSettingsView.swift": ["blocking"],
     "App/PresentationSettingsView.swift": ["settings"], "App/ContentBlocking.swift": ["blocking"],

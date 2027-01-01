@@ -501,8 +501,7 @@ final class BrowserStore: ObservableObject {
             _ = newTab(isPrivate: selectedTab?.isPrivate ?? false, url: destination)
         } catch { notice = "設定 → ブラウザ機能で、HTTPSのWatch HTMLのURLを設定してください。" }
     }
-    func analyzeCopiedLink() {
-        let value = UIPasteboard.general.url ?? UIPasteboard.general.string.flatMap { URL(string: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+    func analyzePastedLink(_ value: URL?) {
         guard let value, WebURLPolicy.allows(value) else { notice = "コピーしたHTTP・HTTPSのリンクが見つかりません。"; return }
         openWatchHTML(value)
     }

@@ -5,17 +5,55 @@ import UniformTypeIdentifiers
 @MainActor
 struct LibraryView: View {
     @ObservedObject var store: BrowserStore
-    let showHistory: Bool
     @Environment(\.dismiss) private var dismiss
+    @State private var showHistory: Bool
+    @State private var bookmarkPath: [UUID] = []
+    @State private var bookmarkQueries: [UUID?: String] = [:]
+    @State private var historyQuery = ""
+    @State private var expandedPeriods = Set<Date>()
+
+    init(store: BrowserStore, showHistory: Bool) {
+        self.store = store
+        _showHistory = State(initialValue: showHistory)
+    }
+
     var body: some View {
-        NavigationStack {
-            Group {
-                if showHistory { HistoryList(store: store) }
-                else { BookmarkFolderList(store: store, folderID: nil) }
+        if showHistory {
+            NavigationStack {
+                HistoryList(store: store, query: $historyQuery, expanded: $expandedPeriods)
+                    .safeAreaInset(edge: .top, spacing: 0) { tabs }
+                    .toolbar { closeButton }
             }
-            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("閉じる") { dismiss() } } }
-            .navigationDestination(for: UUID.self) { id in BookmarkFolderList(store: store, folderID: id) }
+        } else {
+            NavigationStack(path: $bookmarkPath) {
+                bookmarks(in: nil)
+                    .toolbar { closeButton }
+                    .navigationDestination(for: UUID.self) { id in bookmarks(in: id) }
+            }
         }
+    }
+
+    private func bookmarks(in folder: UUID?) -> some View {
+        BookmarkFolderList(store: store, folderID: folder, query: Binding(
+            get: { bookmarkQueries[folder] ?? "" },
+            set: { bookmarkQueries[folder] = $0.isEmpty ? nil : $0 }
+        ))
+        .safeAreaInset(edge: .top, spacing: 0) { tabs }
+    }
+
+    private var tabs: some View {
+        Picker("表示する一覧", selection: $showHistory) {
+            Text("ブックマーク").tag(false)
+            Text("履歴").tag(true)
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("libraryTabs")
+        .padding(.horizontal, 16).padding(.vertical, 8)
+        .background(.bar)
+    }
+
+    private var closeButton: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) { Button("閉じる") { dismiss() } }
     }
 }
 
@@ -23,8 +61,7 @@ struct LibraryView: View {
 struct BookmarkFolderList: View {
     @ObservedObject var store: BrowserStore
     let folderID: UUID?
-    @Environment(\.dismiss) private var dismiss
-    @State private var query = ""
+    @Binding var query: String
     @State private var creatingFolder = false
     @State private var folderName = ""
     @State private var editing: Bookmark?
@@ -69,6 +106,7 @@ struct BookmarkFolderList: View {
             .moveDisabled(!query.isEmpty)
             if folders.isEmpty && bookmarks.isEmpty { Text("ブックマークはありません").foregroundStyle(.secondary) }
         }
+        .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: "ブックマークを検索")
         .navigationTitle(folderID.flatMap { id in store.extras.folders.first { $0.id == id }?.name } ?? "ブックマーク")
         .toolbar {
@@ -148,9 +186,9 @@ struct FolderEditor: View {
 @MainActor
 struct HistoryList: View {
     @ObservedObject var store: BrowserStore
-    @State private var query = ""
+    @Binding var query: String
+    @Binding var expanded: Set<Date>
     @State private var confirmClear = false
-    @State private var expanded = Set<Date>()
     private var groups: [HistoryPeriod] { HistoryPresentation.periods(store.snapshot.history) }
     var body: some View {
         List {
@@ -192,6 +230,7 @@ struct HistoryList: View {
             }
             if store.snapshot.history.isEmpty { Text("履歴はありません").foregroundStyle(.secondary) }
         }
+        .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: "履歴を検索").navigationTitle("履歴")
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("消去", role: .destructive) { confirmClear = true }.disabled(store.snapshot.history.isEmpty) } }
         .confirmationDialog("閲覧履歴をすべて消去しますか？", isPresented: $confirmClear, titleVisibility: .visible) {

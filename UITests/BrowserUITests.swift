@@ -946,6 +946,13 @@ final class BrowserUITests: XCTestCase {
         alert.textFields.firstMatch.tap(); alert.textFields.firstMatch.typeText("Saved")
         alert.buttons["作成"].tap()
         XCTAssertTrue(app.staticTexts["Saved"].waitForExistence(timeout: 5))
+        app.staticTexts["Saved"].tap()
+        XCTAssertTrue(app.navigationBars["Saved"].waitForExistence(timeout: 5))
+        let tabs = app.segmentedControls["libraryTabs"]
+        tabs.buttons["履歴"].tap()
+        XCTAssertTrue(app.navigationBars["履歴"].waitForExistence(timeout: 5))
+        tabs.buttons["ブックマーク"].tap()
+        XCTAssertTrue(app.navigationBars["Saved"].waitForExistence(timeout: 5))
     }
 
     func testAdBlockingCanBeConfigured() {
@@ -1208,6 +1215,12 @@ final class BrowserUITests: XCTestCase {
         XCTAssertEqual(groups.count, 2)
         let morning = groups.matching(NSPredicate(format: "label CONTAINS '午前'")).firstMatch
         morning.tap()
+        let tabs = app.segmentedControls["libraryTabs"]
+        XCTAssertTrue(tabs.buttons["履歴"].isSelected)
+        tabs.buttons["ブックマーク"].tap()
+        XCTAssertTrue(app.navigationBars["ブックマーク"].waitForExistence(timeout: 5))
+        tabs.buttons["履歴"].tap()
+        XCTAssertTrue(morning.waitForExistence(timeout: 5))
         let entries = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'historyEntry-'")).allElementsBoundByIndex
         XCTAssertEqual(entries.count, 2)
         entries[0].swipeLeft(); app.buttons["削除"].tap()
