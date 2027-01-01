@@ -13,6 +13,14 @@ final class BrowserInteractionTests: XCTestCase {
         XCTAssertEqual(periods.map { $0.entries.count }, [1, 2, 2])
         XCTAssertEqual(periods[1].entries.map(\.title), ["3", "2"])
     }
+    func testKeyboardSiteOmitsSearchTextAndKeepsNonstandardPorts() {
+        XCTAssertEqual(SearchAddress.keyboardSite(URL(string: "https://www.google.com/search?q=private#fragment")), "www.google.com")
+        XCTAssertEqual(SearchAddress.keyboardSite(URL(string: "https://shop.example:443/login")), "shop.example")
+        XCTAssertEqual(SearchAddress.keyboardSite(URL(string: "http://127.0.0.1:18765/layout-fixture")), "http://127.0.0.1:18765")
+        XCTAssertEqual(SearchAddress.keyboardSite(URL(string: "https://test.example:8443/path")), "test.example:8443")
+        XCTAssertEqual(SearchAddress.keyboardSite(URL(string: "about:blank")), "")
+        XCTAssertEqual(SearchAddress.keyboardSite(nil), "")
+    }
     func testAddressSuggestionsMatchTitleOrPartialURLAndDeduplicate() {
         let a = HistoryEntry(title: "日本語の動画", url: URL(string: "https://example.com/watch")!, visitedAt: Date(timeIntervalSince1970: 2))
         let b = HistoryEntry(title: "Video archive", url: URL(string: "https://example.org/VIDEO")!, visitedAt: Date(timeIntervalSince1970: 1))

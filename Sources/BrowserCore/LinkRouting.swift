@@ -68,6 +68,15 @@ public enum SearchAddress {
         return Query(text: text, engine: engine)
     }
     public static func display(_ url: URL?) -> String { url.map { query($0)?.text ?? $0.absoluteString } ?? "" }
+    /// Display only the page's host while the user types. Never put a search
+    /// query, a path or form parameters in the small read-only label.
+    public static func keyboardSite(_ url: URL?) -> String {
+        guard let url, WebURLPolicy.allows(url), let host = url.host else { return "" }
+        let http = url.scheme?.lowercased() == "http"
+        let suffix = url.port.flatMap { $0 == (http ? 80 : 443) ? nil : ":\($0)" } ?? ""
+        return (http ? "http://" : "") + host + suffix
+    }
+
     public static func submission(_ input: String, current: URL?, defaultEngine: SearchEngine) throws -> URL {
         if let current, let query = query(current) {
             let text = input.trimmingCharacters(in: .whitespacesAndNewlines)

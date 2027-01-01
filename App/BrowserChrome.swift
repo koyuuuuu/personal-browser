@@ -9,7 +9,7 @@ struct TabBrowserView: View {
     let showSheet: (BrowserSheet) -> Void
     let share: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ObservedObject private var passwordForms = PasswordFormController.shared
+    @State private var windowHeight: CGFloat?
     @State private var keyboardVisible = false
     @State private var address = ""
     @State private var promptText = ""
@@ -20,10 +20,13 @@ struct TabBrowserView: View {
     @State private var swipe = AddressSwipeController()
     @FocusState private var addressFocused: Bool
 
-    private var editingLogin: Bool {
-        !addressFocused && keyboardVisible && tab.passwordOriginTrusted && PasswordVault.shared.showInputButton &&
-        (!tab.isPrivate || PasswordVault.shared.allowPrivateFill) && passwordActionsAllowed && passwordForms.targets(for: tab).contains { $0.focused && $0.currentPassword }
+    // The address field and sheets keep their own editing interface. Page
+    // inputs share a compact toolbar, including forms without vault entries.
+    private var editingPage: Bool {
+        keyboardVisible && !addressFocused && tab.hasContent && !tab.pageUnavailable &&
+            passwordActionsAllowed && !tab.isPageFullscreen && tab.dialog == nil
     }
+
     var body: some View {
         connectedBrowser.confirmationDialog("ログイン互換モード", isPresented: Binding(
             get: { loginReloadURL != nil },
@@ -43,10 +46,17 @@ struct TabBrowserView: View {
 
     private var browserLayout: some View {
         GeometryReader { geometry in
-            let landscape = geometry.size.width > geometry.size.height && geometry.size.width > 550
+            // Keyboard avoidance shrinks the viewport, not the window. A portrait
+            // iPad must not switch to landscape and lose address-field focus.
+            let landscape = geometry.size.width > (windowHeight ?? geometry.size.height) && geometry.size.width > 550
+            let showBar = !tab.isPageFullscreen && (editingPage || store.chromeVisible)
+            let barAtTop = landscape || store.snapshot.settings.toolbarPosition == .top
             VStack(spacing: 0) {
-                if !tab.isPageFullscreen && !editingLogin && store.chromeVisible && (landscape || store.snapshot.settings.toolbarPosition == .top) { chrome(compact: landscape, width: geometry.size.width).opacity(store.overviewPresented ? 0 : 1).zIndex(10) }
-                if !tab.isPageFullscreen && tab.isPrivate && !landscape && store.chromeVisible {
+                if showBar && barAtTop {
+                    chrome(compact: landscape, width: geometry.size.width)
+                        .opacity(store.overviewPresented ? 0 : 1).zIndex(10)
+                }
+                if !tab.isPageFullscreen && tab.isPrivate && !editingPage && !landscape && store.chromeVisible {
                     Label("プライベート · 履歴とタブを端末に保存しません", systemImage: "hand.raised").opacity(store.overviewPresented ? 0 : 1)
                         .font(.caption).foregroundStyle(.purple).padding(6).frame(maxWidth: .infinity)
                 }
@@ -58,7 +68,10 @@ struct TabBrowserView: View {
                     }.padding(8).background(Color.orange.opacity(0.12)).opacity(store.overviewPresented ? 0 : 1)
                 }
                 viewport(width: geometry.size.width)
-                if !tab.isPageFullscreen && !editingLogin && !landscape && store.chromeVisible && store.snapshot.settings.toolbarPosition == .bottom { chrome(compact: false, width: geometry.size.width).opacity(store.overviewPresented ? 0 : 1).zIndex(10) }
+                if showBar && !barAtTop {
+                    chrome(compact: false, width: geometry.size.width)
+                        .opacity(store.overviewPresented ? 0 : 1).zIndex(10)
+                }
                 PasswordSuggestionBar(tab: tab, allowed: passwordActionsAllowed && !addressFocused && !tab.isPageFullscreen) { showSheet(.passwords($0)) }
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -97,14 +110,17 @@ struct TabBrowserView: View {
     private var connectedBrowser: some View {
         browserLayout
         .overlay {
-            PasswordKeyboardObserver { keyboardVisible = $0 }
+            PasswordKeyboardObserver { visible, height in
+                keyboardVisible = visible
+                windowHeight = height
+            }
                 .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
         }
         .background(store.overviewPresented ? Color.clear : Color(uiColor: .systemBackground))
         .onAppear { address = SearchAddress.display(tab.url) }
         .onChange(of: store.overviewPresented) { _, showing in if showing { menuPresented = false; tab.exitPageFullscreen(); addressFocused = false; swipe.cancel() } }
         .onChange(of: store.chromeVisible) { _, visible in if !visible { menuPresented = false } }
-        .onChange(of: editingLogin) { _, editing in if editing { menuPresented = false } }
+        .onChange(of: editingPage) { _, editing in if editing { swipe.cancel() } }
         .onChange(of: tab.errorMessage) { _, value in if value != nil { store.revealChrome() } }
         .onChange(of: tab.id) { _, _ in menuPresented = false; address = SearchAddress.display(tab.url); addressFocused = false }
         .onChange(of: tab.isPageFullscreen) { _, full in
@@ -212,7 +228,7 @@ struct TabBrowserView: View {
         }
     }
     private func chrome(compact: Bool, width: CGFloat) -> some View {
-        BrowserChrome(store: store, tab: tab, compact: compact, availableWidth: width, address: $address, addressFocused: $addressFocused, showSheet: showSheet, share: share,
+        BrowserChrome(store: store, tab: tab, compact: compact, editingPage: editingPage, availableWidth: width, address: $address, addressFocused: $addressFocused, showSheet: showSheet, share: share,
                       swipeChanged: { changeSwipe($0, width: width) }, swipeEnded: { finishSwipe($0, width: width) },
                       openMenu: { addressFocused = false; menuPresented = true })
     }
@@ -374,6 +390,7 @@ struct BrowserChrome: View {
     @ObservedObject var store: BrowserStore
     @ObservedObject var tab: BrowserTab
     let compact: Bool
+    let editingPage: Bool
     let availableWidth: CGFloat
     @ScaledMetric(relativeTo: .body) private var addressFont = 17.0
     @Binding var address: String
@@ -410,7 +427,10 @@ struct BrowserChrome: View {
         let matches = addressMatches
         VStack(spacing: 0) {
             if !compact && store.snapshot.settings.toolbarPosition == .bottom { suggestions(matches) }
-            if compact {
+            if editingPage {
+                keyboardSite
+                toolbarRow
+            } else if compact {
                 HStack(spacing: 4) {
                     if !leftActions.isEmpty { sideButtons(leftActions, left: true) }
                     addressEntry(matches.first).layoutPriority(1)
@@ -429,16 +449,36 @@ struct BrowserChrome: View {
                         if !rightActions.isEmpty { sideButtons(rightActions, left: false) }
                         hideButton
                     }.padding(.horizontal, 8)
-                    HStack(spacing: 0) {
-                        ForEach(actions) { action in actionButton(action) }
-                        menu
-                    }.padding(.horizontal, 4)
+                    toolbarRow
                 }.padding(.top, 6)
             }
             if compact || store.snapshot.settings.toolbarPosition == .top { suggestions(matches) }
         }
         .background(.regularMaterial).contentShape(Rectangle())
     }
+    private var toolbarRow: some View {
+        HStack(spacing: 0) {
+            ForEach(actions) { action in actionButton(action) }
+            menu
+        }.padding(.horizontal, 4)
+    }
+
+    private var keyboardSite: some View {
+        HStack(spacing: 4) {
+            if tab.isPrivate {
+                Image(systemName: "hand.raised.fill").foregroundStyle(.purple)
+                    .accessibilityLabel("プライベート")
+            }
+            Text(verbatim: SearchAddress.keyboardSite(tab.url))
+                .lineLimit(1).truncationMode(.head)
+                .accessibilityIdentifier("keyboardSiteLabel")
+        }
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 12).padding(.top, 2)
+        .frame(maxWidth: .infinity)
+    }
+
     private var addressMatches: [HistoryEntry] {
         addressFocused.wrappedValue ? HistoryPresentation.suggestions(address, history: store.snapshot.history, limit: compact ? 2 : 4) : []
     }
@@ -507,6 +547,7 @@ struct BrowserChrome: View {
     }
     private func actionButton(_ action: AddressBarAction, side: String? = nil) -> some View {
         let small = compact || side != nil
+        let buttonWidth: CGFloat = side != nil ? 32 : .infinity
         return Group {
             if action == .watchHTML {
                 LinkPasteButton { url in
@@ -514,12 +555,12 @@ struct BrowserChrome: View {
                     store.analyzePastedLink(url)
                 }
                 .labelStyle(.iconOnly).controlSize(.small)
-                .frame(maxWidth: small ? 32 : .infinity, minHeight: small ? 36 : 44)
+                .frame(maxWidth: buttonWidth, minHeight: small ? 36 : 44)
             } else {
                 Button { performAddress(action) } label: {
                     Image(systemName: action == .reload && tab.isLoading ? "xmark" : action.symbol)
                         .font(.system(size: small ? 17 : 20))
-                        .frame(maxWidth: small ? 32 : .infinity, minHeight: small ? 36 : 44)
+                        .frame(maxWidth: buttonWidth, minHeight: small ? 36 : 44)
                 }
             }
         }
@@ -531,7 +572,7 @@ struct BrowserChrome: View {
     private var menu: some View {
         Button(action: openMenu) {
             Image(systemName: "ellipsis.circle").font(.system(size: compact ? 18 : 20))
-                .frame(maxWidth: compact ? 32 : .infinity, minHeight: compact ? 36 : 44).contentShape(Rectangle())
+                .frame(maxWidth: compact && !editingPage ? 32 : .infinity, minHeight: compact ? 36 : 44).contentShape(Rectangle())
         }
         .anchorPreference(key: BrowserMenuAnchor.self, value: .bounds) { $0 }
         .accessibilityLabel("メニュー").accessibilityIdentifier("menuButton")
